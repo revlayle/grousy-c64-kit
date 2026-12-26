@@ -1,0 +1,39 @@
+; Sound effects. They take voice 3 from the music while they last.
+; NAME importance     a new effect replaces one that is less or equally important
+;   wave ad sr  pitch (0-255)  slide a frame  frames       one line for each part, played in turn
+SHOT 1
+  pulse 04 00  70 -9 4
+LASER 1
+  saw   07 00  130 -9 10
+CROSS 1
+  tri   06 00  90 9 6
+HIT 2
+  noise 03 00  130 -20 3
+BLAST 3
+  noise 09 00  60 -4 13
+CLANK 2
+  tri   04 00  200 -4 5
+SPARK 3
+  pulse 03 00  110 0 3
+  pulse 06 00  147 0 6
+LANTERN 5
+  tri   08 00  60 4 12
+BONUS 5
+  pulse 04 00  60 0 4
+  pulse 04 00  75 0 4
+  pulse 04 00  90 0 4
+  pulse 08 00  120 0 9
+ITEM 6
+  pulse 04 00  40 0 4
+  pulse 04 00  54 0 4
+  pulse 08 00  80 0 10
+BOOM 7
+  noise 0C 00  30 -1 26
+LIFE 8
+  pulse 04 00  40 0 5
+  pulse 04 00  50 0 5
+  pulse 04 00  60 0 5
+  pulse 0A 00  80 0 20
+DIE 9
+  saw   0A 80  70 -2 20
+  noise 0B 00  40 -1 30

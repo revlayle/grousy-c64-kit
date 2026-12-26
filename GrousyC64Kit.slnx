@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/C64Kit.Tests/C64Kit.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/C64Kit/C64Kit.csproj" />
+  </Folder>
+</Solution>

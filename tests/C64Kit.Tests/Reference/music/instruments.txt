@@ -1,0 +1,21 @@
+; Dawnline's instruments, with vib 2 in place of 1 and 3, and without the bell's 'arp 0 12 0': there the engine
+; differs from the old one on purpose (docs/design.md, 3.2).
+lead     pulse ad 08 sr 98 width 6 sweep 3 vib 2 short 2
+lead2    saw   ad 09 sr 69 vib 2 short 2
+flute    tri   ad 48 sr A8 vib 2 short 2
+bass     pulse ad 07 sr 68 width 4 sweep 5 short 2
+bass2    saw   ad 06 sr 48 short 2
+sub      tri   ad 04 sr C6 short 2
+minor    pulse ad 05 sr 35 width 3 arp 0 3 7 short 1
+major    pulse ad 05 sr 35 width 3 arp 0 4 7 short 1
+sus      pulse ad 05 sr 35 width 3 arp 0 5 7 short 1
+padmin   pulse ad 6A sr 8A width 5 sweep 2 arp 0 3 7
+padmaj   pulse ad 6A sr 8A width 5 sweep -2 arp 0 4 7
+kick     tri   ad 06 sr 00 slide -3 click
+snare    noise ad 07 sr 00 slide -2
+hat      noise ad 02 sr 00
+tom      tri   ad 08 sr 00 slide -1 click
+bell     tri   ad 0A sr 00
+pluck    saw   ad 07 sr 00
+drone    saw   ad A9 sr A9 vib 2
+zap      pulse ad 09 sr 00 width 2 slide 1

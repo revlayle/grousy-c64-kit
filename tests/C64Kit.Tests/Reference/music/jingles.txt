@@ -1,0 +1,11 @@
+; Short pieces between the stages.
+song clear
+tempo 5
+v1 @lead o4 g8 b8 >d8 g8 e8 g8 a4 | b2. r4
+v2 @bass o2 g8 g8 >d8 d8 <c8 >c8 <d8 >d8 | <g2. r4
+v3 @major o4 g8 g8 @snare c8 @major g8 >c8 c8 <d8 d8 | g8 g8 g4 r2
+song over
+tempo 9
+v1 @flute o4 a4 g8 f8 e4 d4 | c4 <b4 a2
+v2 @bass o2 a2 >c2 | <e2 a2
+v3 @padmin o3 a1 | @padmaj e2 @padmin a2
