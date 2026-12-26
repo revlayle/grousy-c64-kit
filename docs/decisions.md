@@ -32,3 +32,7 @@ Each with its date and reason, newest last. Taken over on 2026-12-26 from Grousy
 - **`tick` runs in the main loop in the starter, and in an interrupt in the sound tester.** Reason: the starter should be easy to follow. The engine allows both.
 - **Each example has its own copy of the modules, checked by a test.** Reason: Grousy finds a module only in its library or beside the importing file, and a folder that is copied must build.
 - **Tests run the `grousy` program, not its source code.** Reason: they test what a user has, and do not depend on Grousy's internals. The trade-off: they see the SID's registers once a frame, not the order of writes. Grousy is asked for a log of writes.
+
+## 2026-12-26: The unattended loop
+
+- **The kit has Grousy's `/cycle` and `tools/cycle.ps1`, copied.** The developer's. Replaces "without its unattended loop" in `docs/workflow.md`. Reason: part A's design is settled, and tests check most of it. The trade-off: a second copy of the script to keep up to date.

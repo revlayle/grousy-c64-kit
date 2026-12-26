@@ -13,7 +13,7 @@ Modules and tools for a person who writes a C64 game in Grousy. Grousy itself (t
 | `docs/reviews/` | Review findings, one file per milestone | review session |
 | `docs/workflow.md` | How the sessions work together | spec session |
 
-Start a session with `/spec`, `/code`, `/review` or `/merge`.
+Start a session with `/spec`, `/code`, `/review` or `/merge`. `/cycle` runs coding and review unattended.
 
 ## Layout
 
@@ -21,7 +21,7 @@ Start a session with `/spec`, `/code`, `/review` or `/merge`.
 modules/     the Grousy modules that a game copies (MIT-0)
 starter/     a project to copy (MIT-0)
 examples/    step examples, each adding one thing (MIT-0)
-tools/       c64kit, the converter program, in C# (MIT)
+tools/       c64kit, the converter program, in C#, and cycle.ps1 (MIT)
 tests/       tests of all of the above (MIT)
 ```
 
