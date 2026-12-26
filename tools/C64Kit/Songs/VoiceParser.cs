@@ -28,7 +28,7 @@ public sealed class VoiceParser
     private int depth;
     private Pass? loop;
 
-    /// <summary>False when some of its text could not be read, so that its lengths are not known.</summary>
+    /// <summary>False when some of its text could not be read or has no clear meaning, so that its lengths are not known.</summary>
     public bool Complete { get; private set; } = true;
     public bool HasNotes { get; private set; }
     public Place? LoopPlace => loop?.Place;
@@ -87,18 +87,25 @@ public sealed class VoiceParser
                 Add(token, length => new Hold(length));
                 break;
             case TokenKind.Open:
-                if (++depth > 1) { errors.Add(token.Place, "'[' is inside another '[ ]'. End the first part before it, or write one of them out"); break; }
+                if (++depth > 1) { Unclear(token, "'[' is inside another '[ ]'. End the first part before it, or write one of them out"); break; }
                 events.Add(new RepeatStart(0));                 // ']' gives the number
                 part = new Pass(token.Place, events.Count, instrument);
                 break;
             case TokenKind.Close: Close(token); break;
             case TokenKind.Loop:
-                if (part != null) { errors.Add(token.Place, "':' is inside '[ ]'. Put it before the '[' or after the ']'"); break; }
-                if (loop != null) { errors.Add(token.Place, $"This is the second ':' in {name}. Keep only one"); break; }
+                if (part != null) { Unclear(token, "':' is inside '[ ]'. Put it before the '[' or after the ']'"); break; }
+                if (loop != null) { Unclear(token, $"This is the second ':' in {name}. Keep only one"); break; }
                 events.Add(new LoopStart());
                 loop = new Pass(token.Place, events.Count, instrument);
                 break;
         }
+    }
+
+    /// <summary>Reports a mistake after which the voice's lengths are not known, so that they are not compared.</summary>
+    private void Unclear(Token token, string message)
+    {
+        errors.Add(token.Place, message);
+        Complete = false;
     }
 
     private void CheckNote(Token token)
@@ -120,7 +127,7 @@ public sealed class VoiceParser
         int length = token.Length != 0 ? token.Length : defaultLength;
         if (token.Dotted)
         {
-            if (length % 2 != 0) errors.Add(token.Place, "The length that 'l' gave cannot have another dot. Write the length with the note: c8.");
+            if (length % 2 != 0) Unclear(token, "The length that 'l' gave cannot have another dot. Write the length with the note: c8.");
             length = length * 3 / 2;
         }
         events.Add(make(length));
@@ -140,7 +147,7 @@ public sealed class VoiceParser
 
     private void Close(Token token)
     {
-        if (depth == 0) { errors.Add(token.Place, "']' has no '[' before it. Write '[' where the part begins, or remove the ']'"); return; }
+        if (depth == 0) { Unclear(token, "']' has no '[' before it. Write '[' where the part begins, or remove the ']'"); return; }
         if (--depth > 0) return;                                // of a '[' that was reported
         if (part!.Length == 0) errors.Add(part.Place, "Nothing with a length is in this '[ ]'. Write notes or rests in it, or remove it");
         events[part.At - 1] = new RepeatStart(token.Value);
