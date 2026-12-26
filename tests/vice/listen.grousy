@@ -1,0 +1,46 @@
+// Plays a song and then each effect over it, for tests/vice/listen.py, which writes play.grousy (it starts the song)
+// and sets NTSC. tick() runs in a raster interrupt, and the border is lighter while it does.
+import c64
+import text
+import play
+import sound(NTSC = false)
+import effects
+
+data title = screen"SONG, THEN EACH EFFECT, THEN SILENCE"
+
+var frames: u8
+
+interrupt fn frame() {
+    c64.vic.irq_status = 1
+    c64.vic.border = c64.LIGHT_BLUE
+    sound.tick()
+    c64.vic.border = c64.BLUE
+    frames += 1
+}
+
+fn wait(n: u8) {
+    for _ in 0..n {
+        var now: u8 = frames
+        while frames == now { }
+    }
+}
+
+fn main() {
+    text.put(c64.SCREEN + 162, addr(title), len(title))
+    c64.kernal_off()
+    c64.set_irq(addr(frame))
+    c64.vic.control1 = c64.vic.control1 & $7F
+    c64.vic.raster = 251
+    c64.vic.irq_enable = 1
+    play.start()
+    c64.vic.irq_status = 1                  // the first tick() is in the next frame, not at once
+    c64.interrupts_on()
+    wait(200)
+    for n in 1..=effects.COUNT {
+        text.dec8(c64.SCREEN + 242, n)
+        sound.play(n)
+        wait(60)
+    }
+    sound.stop()
+    while true { }
+}

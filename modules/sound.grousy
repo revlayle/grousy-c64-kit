@@ -29,7 +29,16 @@ module sound(EFFECT_VOICE: u8 = 3, NTSC: bool = false)
 //! Uses all of the SID but the filter: $D418 is set to 15 (full volume, no filter) when a song or an effect starts.
 //! Without songs, or without effects, in the music folder, the code and the variables for them are not in the program.
 //!
-//! Cost: COST
+//! Cost, measured with the songs and effects of two finished games:
+//!
+//!                       bytes, without the songs' own    cycles of tick(): average    at worst
+//!     music             1,150                            950 to 1,320                 2,250
+//!     effects           180                              70                           150
+//!     both              1,350                            as music                     2,250
+//!     nothing plays     -                                42                           42
+//!
+//! The tick that starts a song takes up to 2,700. While an effect plays, tick() takes about 300 less, since the music
+//! has one voice less to play. About 95 bytes of variables, 50 of them in zero page. NTSC adds 15 bytes and 13 cycles.
 import c64
 import effects
 import instruments
