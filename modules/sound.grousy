@@ -290,6 +290,8 @@ private fn held(v: u8) -> bool {
     return b == HOLD
 }
 
+// In the frame of a play(), the effect that plays stands still, also when the new one is refused: it then lasts a
+// frame longer.
 private inline fn play_effect() {
     if ask != 0 {
         if effects.IMPORTANCE[ask] >= fx_rank {

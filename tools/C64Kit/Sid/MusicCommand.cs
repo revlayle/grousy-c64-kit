@@ -21,13 +21,21 @@ public static class MusicCommand
         {
             string file = Path.GetFileName(path);
             List<SourceLine> lines = SourceFile.Read(path, errors);
-            if (file == InstrumentsFile) instrumentLines = lines;
-            else if (file == EffectsFile) effectLines = lines;
+            if (Is(InstrumentsFile)) instrumentLines = lines;
+            else if (Is(EffectsFile)) effectLines = lines;
             else
             {
                 string name = Path.GetFileNameWithoutExtension(path);
                 Names.CheckGrousy(new Word(name, new Place(path, 1, 1)), "a file of songs", errors);
                 songFiles.Add((name, lines));
+            }
+
+            // With capitals it is not a file of songs either: that would give errors that are hard to understand.
+            bool Is(string expected)
+            {
+                if (!file.Equals(expected, StringComparison.OrdinalIgnoreCase)) return false;
+                if (file != expected) errors.Add(new Place(path, 1, 1), $"The name of this file has capitals. Rename it to {expected}");
+                return true;
             }
         }
 

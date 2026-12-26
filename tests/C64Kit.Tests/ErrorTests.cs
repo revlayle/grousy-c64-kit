@@ -153,6 +153,7 @@ public class ErrorTests
     [InlineData("v1 @a c : ^4", "2:11 '^' has no note")]
     [InlineData("v1 @a c []2", "2:9 Nothing with a length is in this '[ ]'")]
     [InlineData("v1 @a c [o4 l8 @a]2", "2:9 Nothing with a length is in this '[ ]'")]
+    [InlineData("v1 @a c : c d\nv2 @a c : []2 c", "3:11 Nothing with a length is in this '[ ]'")]
     [InlineData("v1 @a c :", "2:9 Nothing with a length comes after ':'")]
     [InlineData("v1 @a c : o4 @a", "2:9 Nothing with a length comes after ':'")]
     [InlineData("v1 @a c : c\nv2 @a c c", "3:1 v2 has no ':', but v1 has one")]
@@ -186,6 +187,11 @@ public class ErrorTests
     [InlineData("data", "is a keyword of Grousy")]
     public void The_name_of_a_file_of_songs(string name, string message) =>
         Expect(new Kit().With("instruments.txt", Instruments).With($"{name}.txt", "song s"), $"{name}.txt:1:1 '{name}' {message}");
+
+    [Fact]
+    public void Instruments_txt_and_effects_txt_with_capitals() =>
+        Expect(new Kit().With("Instruments.txt", Instruments).With("EFFECTS.txt", "A 1\n  tri 00 00 1 0 1").With("test.txt", "song s\nv1 @a c"),
+            "EFFECTS.txt:1:1 The name of this file has capitals", "Instruments.txt:1:1 The name of this file has capitals");
 
     [Fact]
     public void Text_that_is_not_UTF_8()

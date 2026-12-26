@@ -3,7 +3,7 @@ namespace C64Kit;
 /// <summary>Names in the text files: a letter, then letters, digits and '_'.</summary>
 public static class Names
 {
-    // Grousy 0.5.0's keywords (its Lexer.cs). NamesTests asks the compiler about each.
+    // Grousy 0.5.0's keywords (its Lexer.cs). ConverterTests asks the compiler about each.
     public static readonly IReadOnlySet<string> Keywords = new HashSet<string>
     {
         "as", "asm", "assert", "break", "const", "continue", "data", "else", "export", "false", "fn", "for", "if",
