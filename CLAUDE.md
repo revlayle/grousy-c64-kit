@@ -8,7 +8,7 @@ Modules and tools for a person who writes a C64 game in Grousy. Grousy itself (t
 |---|---|---|
 | `docs/roadmap.md` | Milestones to do, in order, with "done when" | spec session |
 | `docs/decisions.md` | Decisions and their reasons. Read before proposing a change | spec session |
-| `docs/design.md` | How each module and file format works. Written by the first spec session | spec session |
+| `docs/design.md` | How each module and file format works | spec session |
 | `docs/status.md` | Current state, handoff notes, questions for the spec session | coding session |
 | `docs/reviews/` | Review findings, one file per milestone | review session |
 | `docs/workflow.md` | How the sessions work together | spec session |
@@ -21,9 +21,11 @@ Start a session with `/spec`, `/code`, `/review` or `/merge`.
 modules/     the Grousy modules that a game copies (MIT-0)
 starter/     a project to copy (MIT-0)
 examples/    step examples, each adding one thing (MIT-0)
+tools/       c64kit, the converter program, in C# (MIT)
+tests/       tests of all of the above (MIT)
 ```
 
-The converters are C# programs. Their folder and the tests' are settled by the first spec session.
+Edit a module in `modules/` only; the examples and the starter have copies, and a test compares them.
 
 ## Design rules
 

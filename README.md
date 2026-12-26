@@ -18,6 +18,7 @@ Modules and tools for a person who writes a Commodore 64 game in [Grousy](https:
 | `modules/` | the Grousy modules that you copy into a game |
 | `starter/` | a small project to copy and start from |
 | `examples/` | short programs, each of which shows one more thing |
+| `tools/` | `c64kit`, the program that converts your files |
 | `docs/` | the plan, the decisions and the state of the work |
 
 ## License

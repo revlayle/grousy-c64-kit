@@ -17,3 +17,18 @@ Each with its date and reason, newest last. Taken over on 2026-12-26 from Grousy
 ## 2026-12-26: Licenses
 
 - **The tools are MIT; the modules, the starter, the examples and what the tools write are MIT No Attribution (MIT-0).** Reason: a game contains them, and must owe no notice. The same split as Grousy's.
+
+## 2026-12-26: Part A, sound and the starter
+
+`docs/design.md`. The developer accepted the spec session's proposals.
+
+- **Part A is two milestones.** Reason: only the examples and the starter need Grousy's `joystick`, which is not built yet, so the converter and the engine need not wait.
+- **One converter program, `c64kit`, with a command for each kind of file.** Reason: one download, one version and one style of error. Rejected: a program for each kind. How another platform's kit shares the song notation is decided when that kit exists; until then its parser only stays apart from what is the SID's.
+- **Music or effects are left out by themselves,** when the music folder has none, not by a parameter. Reason: nothing to set, and it cannot disagree with the files. The trade-off: a program cannot have the files and leave the code out.
+- **NTSC is a build setting: another note table, and every sixth `tick` skipped.** Reason: it costs a PAL program nothing. The trade-off: one program file for each system. Rejected for now: finding the system at run time, about 200 bytes in every game.
+- **Three corrections change how the games' songs sound:** vibrato has the depth that the file says (2 is as before), `arp 0 12 0` plays, and a tied note is not struck again. Reason: the files already say so and the engine did not do it. Rejected: vibrato only on or off, which would have kept each song as it was.
+- **Errors that the old converter did not find:** an empty loop, which hung `tick`; voices of different length before `:`; a note before the first instrument; an arpeggio above the highest note. No song of the two games has one of these.
+- **A repeated part starts each pass with the same instrument.** Reason: the notation reads that way.
+- **`tick` runs in the main loop in the starter, and in an interrupt in the sound tester.** Reason: the starter should be easy to follow. The engine allows both.
+- **Each example has its own copy of the modules, checked by a test.** Reason: Grousy finds a module only in its library or beside the importing file, and a folder that is copied must build.
+- **Tests run the `grousy` program, not its source code.** Reason: they test what a user has, and do not depend on Grousy's internals. The trade-off: they see the SID's registers once a frame, not the order of writes. Grousy is asked for a log of writes.

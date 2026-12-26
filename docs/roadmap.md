@@ -2,7 +2,7 @@
 
 Milestones in order. The spec session owns this file. Moved on 2026-12-26 from Grousy's roadmap (`../6502-language/docs/roadmap.md`). The reasons are in `docs/decisions.md`; Grousy's decisions of 2026-12-24 to 2026-12-26 hold the longer history.
 
-Grousy builds what the kit needs from it: `joystick` and `random.at` (its next milestone), "`sprites` for games", the game simulator, the C64 fast loader, and the C64 Ultimate's REU and turbo speeds. They are in its roadmap.
+Grousy builds what the kit needs from it: `joystick` and `random.at` (its next milestone), "`sprites` for games", the game simulator, the C64 fast loader, and the C64 Ultimate's REU and turbo speeds. They are in its roadmap. Asked for on 2026-12-26, not yet there: an option of `grousy run` that logs each write to a range of addresses, with its cycle, so that a test can check the order of writes to a chip within a frame. No milestone waits for it.
 
 ## Kit 1: a cavern that generates itself
 
@@ -14,22 +14,33 @@ The first version: modules and tools for a person who writes a C64 game in Grous
 
 - **A vertical scroller with a status panel,** in VICE, before the interface is settled. Throwaway code in a folder outside this repository, written by a session of its own, which may run beside part A; the spec session first lists what it must measure. Both games scroll only sideways, so nothing yet shows how the panel's edge can be made clean while the vertical fine scroll changes (bad lines move with it), nor what it costs: a blank row, or a second screen for the panel.
 
-### Part A: sound and the starter (next)
+### Part A: sound and the starter
 
-Starts with a spec session, which writes `docs/design.md`.
+Settled on 2026-12-26: `docs/design.md`. Two milestones, each with its own branch, review and merge.
 
-- **Sound: the two games' engine, kept** (the developer likes how it works). `src/sound.grousy` and `tools/music.py`, the same in both games, are the design, not only a starting point.
-  - **What stays:** the three kinds of text file (instruments, songs, effects) and their notation, with patterns by name (`$name`), repeats (`[ ]n`) and the loop mark (`:`); effects made of parts, with an importance; `play`, `song`, `stop`, and `tick` once a frame from the game's own interrupt.
-  - **The converter is a separate tool,** written in C# so that nobody needs Python, and run before `grousy`. It writes `.grousy` modules, as `tools/music.py` does. Its errors name the file and line, say what is wrong and how to fix it, as the compiler's do.
-  - **The voice that effects take** is the program's choice, voice 3 by default (today always 3, where these songs have their drums and chords).
-  - **PAL and NTSC:** the note table and the speed of a song. Today both are PAL's, so on NTSC a song is about 20% faster and slightly sharp. PAL by default, with a setting for NTSC.
-  - **Music or effects can be left out,** so that a program does not pay for the one it does not use.
-  - To settle: the converter's name, whether the kit's later converters (art, packing) are the same program or others, and where the song notation lives when another platform's kit wants it. The song format is meant for every machine; instruments and effects belong to a sound chip. Later: more than one effect at a time.
-- **Step examples** in `examples/`, each small enough to read whole and written with the module it shows, not at the end: a sprite moved by the joystick; a sound tester, which plays a song and the effects from the joystick, so that a person can edit a text file, build and listen.
-- **To settle for the repository:** where the converters and the tests go; how the tests run a program (the sound is checked by the values written to the SID); which Grousy the kit names. The joystick example needs `joystick`, which is after Grousy 0.5.0, so until the next release the kit uses a build of Grousy's `main`.
-- **A simple starter:** a folder to copy, with a `grousy.json`, a main loop and one sprite, that builds and runs, and a small script that runs the converter and then `grousy`. Kit 1b adds art files to it.
+#### A1: the converter and the sound engine (next)
 
-Done when: a song and effects from text files play in VICE, PAL and NTSC, with a test for each kind of mistake in the files; each module's cost is in `docs/design.md`; and the step examples and the starter build in the tests and run in VICE. After the merge the spec session writes the kit's user guide, with a section on writing instruments, songs and effects. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
+Needs only Grousy 0.5.0. `docs/design.md`, sections 1 to 3.
+
+- **The repository's projects:** `tools/C64Kit/` and `tests/C64Kit.Tests/`, with tests that run the `grousy` program.
+- **`c64kit music`:** instruments, effects and songs from text files to Grousy modules, with errors by file, line and column.
+- **`modules/sound.grousy`:** the two games' engine, with the voice for effects, NTSC, music or effects left out, and the corrections of section 3.2.
+
+Done when: the tests of section 3.8 pass; both games' music files convert, and differ from the old engine only as the design says, with the comparison in `docs/status.md`; a song and effects play in VICE, PAL and NTSC; and the module's comment and `docs/status.md` give its cost in bytes and cycles.
+
+#### A2: the first examples and the starter (after A1 and Grousy's `joystick`)
+
+`docs/design.md`, sections 4 and 5.
+
+- **`examples/01-joystick-sprite`** and **`examples/02-sound-tester`.**
+- **`starter/`** with its build script. Kit 1b adds art files to it.
+- **The test that each copy of a module is the file in `modules/`.**
+
+Done when: the examples and the starter build in the tests and run in VICE, PAL and NTSC; and a copy of `starter/` outside this repository builds with its script.
+
+After A2's merge the spec session writes the kit's user guide, with a section on writing instruments, songs and effects. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
+
+Later: more than one effect at a time.
 
 ### Part B: the scroller, the panel and the sprites (after part A and the prototype)
 
