@@ -1,0 +1,14 @@
+; All of the notation in one song, but no repeated part that begins with a note and ends with another instrument:
+; there the old converter differs. The tied notes have an instrument without 'short', where the old engine differs.
+song all
+tempo 4
+riff = c8 e8 g8 >c8 <
+twice = $riff | $riff ; a pattern in a pattern
+drums=@kick o3 c8 @hat o5 c16c16 @snare o4 c8 @tom g16 g16
+v1 @lead o4 l8 cdef gab>c | l4 c+ d- e8. f16 r | l8. < b b- l16 a+a- r2 r4
+v1 : @flute o5 c2. d4 | @pluck r8 e8^16 r16^8 f+4^4^8 | @drone o3 l2 e. r4 r8
+v2 @bass o2 $twice | [g16 >g16 <]4 | r1^2
+v2 r4 : @bass [c8 >c8 <b-4]2 [@pluck o3 f4^16 r8. @lead2 a4.]1 @minor o4 a8 e8 @sub
+v2 o7 c8 b8 o0 c8 b8 o4 r4 r4.
+v3 $drums $drums @padmin o4 a1 | @padmaj f2. r2
+v3 : @zap [o4 c4.]3 @bell o6 c8 | $drums @sus c4 [@sus d8 r16 @major e16]4 r4
