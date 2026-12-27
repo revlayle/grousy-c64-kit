@@ -62,3 +62,7 @@ The developer accepted the spec session's proposals.
 
 - **Milestone A3: downloads of `c64kit` for Windows, Linux and macOS that need no .NET, with the modules, the starter and the examples in them.** Reason: without it a person must install the .NET SDK and build the tool before their first game. The trade-off: a release workflow to keep up. Rejected: building from source until part B is done. The release waits for a Grousy release that has `joystick`.
 - **The tile view for a turn-based game is a module of its own, in kit 3,** not a mode of the scroller. Reason: it has no fine scroll, so it needs none of the scroller's timing.
+
+## 2026-12-27: A3 does not wait for GitHub
+
+- **A3 is done without a run of the release workflow; the first release is an item of its own, without a date.** The developer's. Replaces the "done when" of A3 that asked for a run. Reason: only the run needs a repository on GitHub, and when to make the first release is the developer's choice, not a condition for the work after A3. The trade-off: the workflow, and the downloads for Linux and macOS, are not tried until that first run.
