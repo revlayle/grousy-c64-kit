@@ -39,7 +39,18 @@ Done when: `FINDINGS.md` in its folder answers each point with numbers and scree
 
 Settled on 2026-12-26: `docs/design.md`. Two milestones, each with its own branch, review and merge.
 
-**Small, for the next coding session:** `starter/README.md` (`docs/design.md`, section 5).
+#### A3: the first release (next)
+
+So that a person needs neither the .NET SDK nor Git. May run beside the prototype.
+
+- **`starter/README.md`** (`docs/design.md`, section 5).
+- **A release workflow** in GitHub Actions, started by a version tag, on the model of Grousy's (`../6502-language/.github/workflows/release.yml`): `c64kit` for Windows, Linux and macOS, which runs without .NET.
+- **Each download also holds** `modules/`, `starter/`, `examples/`, the user guide, `README.md` and the licenses, without build output.
+- **A check of the download in the workflow:** `c64kit` from it converts the starter's music.
+
+Done when: a run of the workflow without a tag gives the downloads for all three systems; the starter from the Windows download builds with its script, in a folder outside this repository, with the download's `c64kit`; and `docs/status.md` lists what the developer does to release.
+
+The release itself waits for a Grousy release that has `joystick` (newer than 0.5.0). The developer makes it, and the spec session then changes what `README.md` and the guide say about how to get `c64kit`.
 
 After A2's merge the spec session writes the kit's user guide, with a section on writing instruments, songs and effects. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
 

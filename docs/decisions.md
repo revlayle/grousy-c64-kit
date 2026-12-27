@@ -57,3 +57,8 @@ The developer accepted the spec session's proposals.
 - **The panel at the side is the prototype's last part, and optional.** Reason: the scroller's design must not wait for it.
 - **The starter and the sound tester keep their own `.gitignore`, and the repository its `.gitattributes`,** as built.
 - **Grousy is asked for two more things** (roadmap): two variable indexes into an array field, and text in a table.
+
+## 2026-12-27: A first release after part A
+
+- **Milestone A3: downloads of `c64kit` for Windows, Linux and macOS that need no .NET, with the modules, the starter and the examples in them.** Reason: without it a person must install the .NET SDK and build the tool before their first game. The trade-off: a release workflow to keep up. Rejected: building from source until part B is done. The release waits for a Grousy release that has `joystick`.
+- **The tile view for a turn-based game is a module of its own, in kit 3,** not a mode of the scroller. Reason: it has no fine scroll, so it needs none of the scroller's timing.
