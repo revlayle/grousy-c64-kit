@@ -45,8 +45,15 @@ jobs:
         run: |
           name="grousy-$GROUSY_VERSION-${{ matrix.rid }}"
           curl -fsSLO "https://github.com/revlayle/grousy/releases/download/v$GROUSY_VERSION/$name.zip"
-          unzip -q "$name.zip"
           echo "GROUSY=$GITHUB_WORKSPACE/$name/grousy${{ matrix.exe }}" >> "$GITHUB_ENV"
+      # The Windows runner's bash has no unzip.
+      - name: Unzip Grousy (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Expand-Archive -Path "grousy-$env:GROUSY_VERSION-${{ matrix.rid }}.zip" -DestinationPath .
+      - name: Unzip Grousy (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: unzip -q "grousy-$GROUSY_VERSION-${{ matrix.rid }}.zip"
       - name: Test
         run: dotnet test --filter "$TEST_FILTER"
 
@@ -58,9 +65,15 @@ jobs:
           else { tools/package.ps1 ${{ matrix.rid }} }
 
       # The download as a person gets it: unpacked into a new folder, with a copy of the starter in another one.
+      - name: Unzip the download (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Expand-Archive -Path dist/grousy-c64-kit-*.zip -DestinationPath try
+      - name: Unzip the download (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: unzip -q dist/grousy-c64-kit-*.zip -d try
       - name: Try the download
         run: |
-          unzip -q dist/grousy-c64-kit-*.zip -d try
           kit="$(echo "$PWD"/try/*)"
           for f in LICENSE README.md docs/guide.md modules/sound.grousy modules/LICENSE examples/LICENSE starter/README.md starter/LICENSE; do
             test -s "$kit/$f"
