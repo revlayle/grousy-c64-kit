@@ -88,6 +88,7 @@ Done when: the cavern example has enemies, targets that stay destroyed on the wa
 For a single-player, turn-based RPG of many screens. Starts with a spec session.
 
 - **Rooms:** each generated from the world's seed and its number (Grousy's `random.at`), with only the changes stored; moving from room to room.
+- **A view of a tile map** (the developer's idea, 2026-12-27): a framed part of the screen, for example 10 x 10 tiles of 2 x 2 characters, that moves by a whole tile when the player moves. A module of its own, apart from part B's scroller: it has no fine scroll, so it needs no interrupt, the rest of the screen stays still by itself, and a color for each cell is easy. To settle: drawing the whole view from the map each time (the spec session's proposal: one way for all directions, and changes in the map show too) or moving what is on the screen; whether the drawing can be seen; the tiles' size; whether it can be portable.
 - **Text:** a message log and menus.
 - **Line of sight** over a grid of cells. Portable, so it may belong in Grousy's `lib/`. See also "Grids, `g[y][x]`" (Not scheduled in Grousy's roadmap), which this game may be the reason to build.
 - **Saved games** through `io`.
