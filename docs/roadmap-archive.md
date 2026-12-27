@@ -11,3 +11,14 @@ Needs only Grousy 0.5.0. `docs/design.md`, sections 1 to 3.
 - **`modules/sound.grousy`:** the two games' engine, with the voice for effects, NTSC, music or effects left out, and the corrections of section 3.2.
 
 Done when: the tests of section 3.8 pass; both games' music files convert, and differ from the old engine only as the design says, with the comparison in `docs/status.md`; a song and effects play in VICE, PAL and NTSC; and the module's comment and `docs/status.md` give its cost in bytes and cycles.
+
+#### A2: the first examples and the starter (next)
+
+`docs/design.md`, sections 4 and 5. What it needs is there: A1 is merged, and Grousy's `joystick` is on its `main`.
+
+- **First, in `modules/sound.grousy`: a refused effect changes nothing** (section 3.2), with a test in place of the one that holds the old behavior, and the module's comments and its cost brought up to date. The comparison with the old engine then has one more known difference.
+- **`examples/01-joystick-sprite`** and **`examples/02-sound-tester`.**
+- **`starter/`** with its build script. Kit 1b adds art files to it.
+- **The test that each copy of a module is the file in `modules/`.**
+
+Done when: a refused effect leaves the one that plays as it would be without it; the examples and the starter build in the tests and run in VICE, PAL and NTSC; and a copy of `starter/` outside this repository builds with its script.
