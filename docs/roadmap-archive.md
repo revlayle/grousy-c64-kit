@@ -22,3 +22,16 @@ Done when: the tests of section 3.8 pass; both games' music files convert, and d
 - **The test that each copy of a module is the file in `modules/`.**
 
 Done when: a refused effect leaves the one that plays as it would be without it; the examples and the starter build in the tests and run in VICE, PAL and NTSC; and a copy of `starter/` outside this repository builds with its script.
+
+#### A3: the downloads (next)
+
+So that a person needs neither the .NET SDK nor Git. May run beside the prototype.
+
+- **`starter/README.md`** (`docs/design.md`, section 5).
+- **A release workflow** in GitHub Actions, started by a version tag, on the model of Grousy's (`../6502-language/.github/workflows/release.yml`): `c64kit` for Windows, Linux and macOS, which runs without .NET.
+- **Each download also holds** `modules/`, `starter/`, `examples/`, the user guide, `README.md` and the licenses, without build output.
+- **A check of the download in the workflow:** `c64kit` from it converts the starter's music.
+
+Done when: the workflow is written; the starter from the Windows download, made on the developer's machine, builds with its script, in a folder outside this repository, with the download's `c64kit`; and `docs/status.md` lists what the developer does to release.
+
+The workflow is not run in A3: that needs the kit's repository on GitHub, and is part of "The first release" (Not scheduled).
