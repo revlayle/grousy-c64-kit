@@ -23,6 +23,8 @@ The first version: modules and tools for a person who writes a C64 game in Grous
 
 Settled on 2026-12-26: `docs/design.md`. Two milestones, each with its own branch, review and merge.
 
+**Small, for the next coding session:** `starter/README.md` (`docs/design.md`, section 5).
+
 After A2's merge the spec session writes the kit's user guide, with a section on writing instruments, songs and effects. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
 
 Later: more than one effect at a time.

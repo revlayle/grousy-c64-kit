@@ -19,7 +19,7 @@ GrousyC64Kit.slnx
 
 ### Grousy's version
 
-The engine and the converter need Grousy 0.5.0. The examples and the starter need `joystick`, which is newer: until the next release, a build of Grousy's `main`. `README.md` names the version.
+The engine and the converter need Grousy 0.5.0. The examples and the starter need `joystick`, which is newer: until the next release, a build of Grousy's `main`. `README.md` says what the kit is for, that Grousy is separate (a release, or built from source), and which version is needed.
 
 ### Tests that run a program
 
@@ -186,5 +186,7 @@ Each is a folder with a `grousy.json`, its sources and a `README.md` of a few li
 ## 5. The starter
 
 `starter/` is a folder to copy: `grousy.json`, `src/main.grousy`, `src/sound.grousy`, `music/` with instruments, a few effects and one short song, and a build script (`build.bat` and `build.sh`) that runs `c64kit music` and then `grousy`, and stops at the first error.
+
+`starter/README.md` stands without the rest of the kit: what the folder is for, that it needs `grousy` (a release that is new enough, or built from source) and `c64kit`, with links to both repositories, how to build and run it, what is in each folder, and that the person replaces the text with their own.
 
 The main loop waits for a raster line below the picture, calls `sound.tick()`, reads the joystick and moves one sprite; fire plays an effect. It uses no interrupt, so that a new person can follow the frame from top to bottom. A comment says when to move `tick` to an interrupt: when a frame's work can take longer than a frame, which would slow the music.

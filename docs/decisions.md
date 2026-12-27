@@ -45,3 +45,7 @@ The developer accepted the spec session's proposals.
 - **`short` acts at most in the note's last sixteenth, as built.** Reason: counting further back costs work for each voice in each frame, and the games use only 1 and 2, with tempos from 3 up. Rejected: an error or a warning, since songs of different tempos share the instruments.
 - **Four variables of the engine stay public,** marked as for the engine only, until Grousy can mark a private variable as shared on purpose (asked for in the roadmap). The trade-off: only a comment keeps a game from using them.
 - **As built, now in the design:** a note's age goes from 255 back to 240; a repeated part writes its instrument again only where it is needed; errors for a second `tempo`, a missing folder, and capitals in the names of `instruments.txt` and `effects.txt`.
+
+## 2026-12-27: READMEs that say what is needed
+
+- **The repository's `README.md` and the starter's say what they are for, and that Grousy is needed,** as a release or built from source. The developer's. Reason: the kit is hosted apart from Grousy, so a person who finds it, or a copy of the starter, sees nothing else that says so. The trade-off: a person who copies the starter must replace its README. Rejected: no README in the starter.
