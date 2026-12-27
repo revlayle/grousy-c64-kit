@@ -49,3 +49,11 @@ The developer accepted the spec session's proposals.
 ## 2026-12-27: READMEs that say what is needed
 
 - **The repository's `README.md` and the starter's say what they are for, and that Grousy is needed,** as a release or built from source. The developer's. Reason: the kit is hosted apart from Grousy, so a person who finds it, or a copy of the starter, sees nothing else that says so. The trade-off: a person who copies the starter must replace its README. Rejected: no README in the starter.
+
+## 2026-12-27: What the prototype measures, and the questions from A2
+
+- **The scroller goes up to 4 pixels a frame, to start with.** The developer's. Reason: at 4, a row is copied every 2 frames, which leaves most of the frame for the game (about 4,000 of 19,656 cycles, an estimate until the prototype). Not 8: that is a whole character a frame, so nothing scrolls smoothly, memory is only moved.
+- **The scroller is designed for a color for each column, or one for all.** The prototype also measures a color for each cell, which part B may offer as an option. Reason: the first costs nothing when scrolling up and down, and the second must be copied while the screen is drawn.
+- **The panel at the side is the prototype's last part, and optional.** Reason: the scroller's design must not wait for it.
+- **The starter and the sound tester keep their own `.gitignore`, and the repository its `.gitattributes`,** as built.
+- **Grousy is asked for two more things** (roadmap): two variable indexes into an array field, and text in a table.

@@ -15,7 +15,8 @@ GrousyC64Kit.slnx
 
 - **Packages:** `Microsoft.NET.Test.Sdk`, `xunit`, `xunit.runner.visualstudio`, `coverlet.collector`, in Grousy's versions. `c64kit` itself uses none.
 - **Copies of modules.** Grousy finds a module in its library or beside the file that imports it. So each example, and the starter, has its own copy of the modules it uses, committed. A test checks that each copy is byte for byte the file in `modules/`.
-- **What `c64kit` writes is not committed** (`.gitignore`), except as expected output in tests.
+- **What `c64kit` writes is not committed** (`.gitignore`), except as expected output in tests. The starter, and each example that uses `c64kit`, has a `.gitignore` of its own for this and for `build/`, since a person's copy needs it too.
+- **`.gitattributes`** gives `*.grousy` and `*.sh` LF line ends in every checkout, and `*.bat` CRLF: the copies of a module must be the same bytes, and a shell cannot read a script with CRLF.
 
 ### Grousy's version
 

@@ -9,6 +9,11 @@ Also for Grousy's spec session, from A1 (2026-12-27); no milestone waits for the
 - **A way for a module to say that one `private` variable is shared by main and an interrupt on purpose,** and that the module handles it. The error E0560 stays the default. `sound` has four public variables only because this is missing.
 - **A variable that only left-out code uses keeps its byte** in `if COUNT != 0 && v == FX && fx_rank != 0 { return }`, with `COUNT` a constant 0: the code is left out, `fx_rank` is not. Nested `if`s leave out both.
 
+From A2 (2026-12-27), no milestone waits:
+
+- **An array field of a struct in an array, with two variable indexes:** `ENTRIES[chosen].name[i]` gives "Only arrays and pointers can be indexed", though `name` is an array.
+- **Text in a table:** `name = addr(screen"BOOM")` is not possible, so the sound tester has a `data` line for each name besides its line in `ENTRIES`.
+
 ## Kit 1: a cavern that generates itself
 
 The first version: modules and tools for a person who writes a C64 game in Grousy. The first game is the developer's: a vertical shooter that dives into a procedurally generated cavern, destroys a target at the bottom and flies back up the same way. The developer writes the game; the kit is what they would otherwise write by hand. Built in two parts, each with its own spec session first, its own branch, review and merge.
@@ -17,7 +22,18 @@ The first version: modules and tools for a person who writes a C64 game in Grous
 
 ### The prototype (before part B's spec session)
 
-- **A vertical scroller with a status panel,** in VICE, before the interface is settled. Throwaway code in a folder outside this repository, written by a session of its own, which may run beside part A; the spec session first lists what it must measure. Both games scroll only sideways, so nothing yet shows how the panel's edge can be made clean while the vertical fine scroll changes (bad lines move with it), nor what it costs: a blank row, or a second screen for the panel.
+A vertical scroller with a status panel, in VICE, before the interface is settled. Throwaway code in `../c64-scroll-prototype`, outside this repository, written by a session of its own. Both games scroll only sideways, so nothing yet shows how the panel's edge can be made clean while the vertical fine scroll changes (bad lines move with it), nor what it costs.
+
+What it must measure, on PAL and NTSC, scrolling both ways at 1, 2 and 4 pixels a frame:
+
+1. **The panel's edge,** with the panel at the top and at the bottom, at all 8 fine scroll positions. Three methods to compare: a blank row; a second screen for the panel; an invalid graphics mode, which shows black, over the gap. For each: the raster lines lost, the cycles in a frame, the memory, and how exact the interrupt's timing must be.
+2. **Sprites that cross the edge:** whether it stays clean when sprites take cycles on those lines, and how they are kept out of the panel.
+3. **Moving the field** into a second screen: the cycles, spread over the frames that each speed leaves, and what it costs to turn around in the middle of a copy.
+4. **Color RAM:** a color for each cell, moved with the field: whether it can be done without tearing, at which speeds, and its cycles. The scroller's design is a color for each column, or one for all, which costs nothing.
+5. **What is left for the game:** the cycles in a frame with `sound.tick()` and 8 sprites, then 16.
+6. **Last, and only if 1 to 5 work: the panel at the side** (part B, below).
+
+Done when: `FINDINGS.md` in its folder answers each point with numbers and screenshots from VICE, recommends a method for the edge, and says what did not work. The next spec session reads it.
 
 ### Part A: sound and the starter
 
@@ -36,7 +52,8 @@ Later: more than one effect at a time.
   - **Status panel:** 0 rows (none) to about 6, at the top or at the bottom. It stays still.
   - **A panel at the side, a question** (the developer's interest, 2026-12-26): a vertical game with a panel 8 to 10 characters wide at the left or right. The VIC has one vertical fine scroll for the whole line, so characters in the panel would move with the field. The idea to try in the prototype: the panel's columns hold only what looks the same on every line (a plain color, vertical stripes), which hides the scroll, and its text and numbers are sprites, 3 across for 9 characters, only in the bands that have content. To measure: the sprites left for the game on those lines, the multiplexer with reserved sprites, and the copying saved by a narrower field. Built in part B only if the prototype is good.
   - **The new edge is asked for:** the scroller says which row or column it needs next, at either end, and the program fills a buffer, over several frames if it likes, from a generator or from a map of its own.
-  - To settle: speeds above 1 pixel a frame; the cost of turning around; color RAM, which has no second buffer (a color for each row is free when scrolling sideways, for each column when scrolling up and down; a color for each cell is an option with its cost); its name, which cannot be `scroll` (a module of Grousy's library); how it shares the raster handler with Grousy's `sprites`.
+  - **Speed:** up to 4 pixels a frame.
+  - To settle: the cost of turning around; a color for each cell as an option, if the prototype shows that it is good (color RAM has no second buffer; a color for each row is free when scrolling sideways, for each column when scrolling up and down); its name, which cannot be `scroll` (a module of Grousy's library); how it shares the raster handler with Grousy's `sprites`.
 - **From Grousy:** `sprites` that are never left out, which ones give way, and staying out of the panel. This is Grousy's milestone "`sprites` for games", in its own roadmap; the prototype's findings go there.
 - **What is at a pixel:** the character under a point, for walls and targets, and changing it on the screen, with either direction of scroller. In this part because it depends on how the scroller keeps its screens.
 - **More step examples:** a field that scrolls, the panel, walls, several sprites, shots, each adding one thing to the one before.
