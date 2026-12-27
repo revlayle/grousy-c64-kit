@@ -9,6 +9,7 @@ Modules and tools for a person who writes a C64 game in Grousy. Grousy itself (t
 | `docs/roadmap.md` | Milestones to do, in order, with "done when" | spec session |
 | `docs/decisions.md` | Decisions and their reasons. Read before proposing a change | spec session |
 | `docs/design.md` | How each module and file format works | spec session |
+| `docs/guide.md` | The user guide. Its samples are built and run before a change is committed | spec session |
 | `docs/status.md` | Current state, handoff notes, questions for the spec session | coding session |
 | `docs/reviews/` | Review findings, one file per milestone | review session |
 | `docs/workflow.md` | How the sessions work together | spec session |

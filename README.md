@@ -27,6 +27,8 @@ The kit is at an early stage. It has a sound engine for music and sound effects,
 
 The joystick in port 2 moves a ship, and fire plays a sound effect. The game is in `src/main.grousy`. The music and the effects are text files in `music/`.
 
+The [user guide](docs/guide.md) goes on from here: how a frame works, how to write songs and sound effects, and what to do when something goes wrong.
+
 ## How it works
 
 - You copy the kit's modules into your project. You can read them and change them.
@@ -42,7 +44,7 @@ The joystick in port 2 moves a ship, and fire plays a sound effect. The game is 
 | `starter/` | a small project to copy and start from |
 | `examples/` | short programs, each of which shows one more thing |
 | `tools/` | `c64kit`, the program that converts your files |
-| `docs/` | the plan, the decisions and the state of the work |
+| `docs/` | the [user guide](docs/guide.md), the plan, the decisions and the state of the work |
 
 ## License
 

@@ -4,7 +4,7 @@ The same as Grousy's (`../6502-language/docs/workflow.md`). Each session starts 
 
 | Session | Works on | Edits |
 |---|---|---|
-| `/spec` | Design discussions | `docs/design.md`, `docs/decisions.md`, `docs/roadmap.md`, `docs/roadmap-archive.md`, `docs/workflow.md`, `CLAUDE.md`, `README.md`, `.claude/commands/`, `tools/cycle.ps1`, `.gitignore` |
+| `/spec` | Design discussions, the user guide | `docs/guide.md`, `docs/design.md`, `docs/decisions.md`, `docs/roadmap.md`, `docs/roadmap-archive.md`, `docs/workflow.md`, `CLAUDE.md`, `README.md`, `.claude/commands/`, `tools/cycle.ps1`, `.gitignore` |
 | `/code` | One milestone, or part of one, on a branch | everything else but `docs/reviews/` and the licenses |
 | `/review <branch>` | A milestone's branch | `docs/reviews/` |
 | `/merge <branch>` | A branch whose review says `Verdict: ready` | the milestone's entry, from `docs/roadmap.md` to `docs/roadmap-archive.md` |

@@ -52,7 +52,7 @@ Done when: a run of the workflow without a tag gives the downloads for all three
 
 The release itself waits for a Grousy release that has `joystick` (newer than 0.5.0). The developer makes it, and the spec session then changes what `README.md` and the guide say about how to get `c64kit`.
 
-After A2's merge the spec session writes the kit's user guide, with a section on writing instruments, songs and effects. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
+The user guide, `docs/guide.md`, was written on 2026-12-27. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
 
 Later: more than one effect at a time.
 
