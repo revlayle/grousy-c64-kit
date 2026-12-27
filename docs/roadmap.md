@@ -39,7 +39,7 @@ Done when: `FINDINGS.md` in its folder answers each point with numbers and scree
 
 Settled on 2026-12-26: `docs/design.md`. Two milestones, each with its own branch, review and merge.
 
-#### A3: the first release (next)
+#### A3: the downloads (next)
 
 So that a person needs neither the .NET SDK nor Git. May run beside the prototype.
 
@@ -48,9 +48,9 @@ So that a person needs neither the .NET SDK nor Git. May run beside the prototyp
 - **Each download also holds** `modules/`, `starter/`, `examples/`, the user guide, `README.md` and the licenses, without build output.
 - **A check of the download in the workflow:** `c64kit` from it converts the starter's music.
 
-Done when: a run of the workflow without a tag gives the downloads for all three systems; the starter from the Windows download builds with its script, in a folder outside this repository, with the download's `c64kit`; and `docs/status.md` lists what the developer does to release.
+Done when: the workflow is written; the starter from the Windows download, made on the developer's machine, builds with its script, in a folder outside this repository, with the download's `c64kit`; and `docs/status.md` lists what the developer does to release.
 
-The release itself waits for a Grousy release that has `joystick` (newer than 0.5.0). The developer makes it, and the spec session then changes what `README.md` and the guide say about how to get `c64kit`.
+The workflow is not run in A3: that needs the kit's repository on GitHub, and is part of "The first release" (Not scheduled).
 
 The user guide, `docs/guide.md`, was written on 2026-12-27. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
 
@@ -108,4 +108,8 @@ Done when: an example with several rooms can be left, saved, loaded and entered 
 
 ## Not scheduled
 
+- **The first release,** when the developer wants one. No milestone waits for it. The steps are in `docs/status.md`, "To release".
+  - The developer makes the kit's repository on GitHub and runs the release workflow without a tag. It must give the downloads for all three systems. This is the first time that the tests and `c64kit` run on Linux and macOS, so corrections may follow.
+  - It should wait for a Grousy release that has `joystick` (newer than 0.5.0). Without one, a person must build Grousy from source to use the starter.
+  - Before the tag, the spec session changes what `README.md` and the guide say about how to get `c64kit`.
 - A player for tunes exported from a tracker such as GoatTracker, sharing the voices with the effects; maps built from blocks of 2 x 2 characters or larger. When a game needs them. (Other platforms get kits of their own.)
