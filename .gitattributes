@@ -1,0 +1,4 @@
+# The copies of a module must be the same bytes, and a shell script needs LF, also in a checkout on Windows.
+*.grousy text eol=lf
+*.sh     text eol=lf
+*.bat    text eol=crlf

@@ -1,0 +1,7 @@
+{
+  "description": "A sprite moved by joystick 2",
+  "target": "c64",
+  "builds": {
+    "sprite": { "main": "src/main.grousy", "output": "sprite" }
+  }
+}

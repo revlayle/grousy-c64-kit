@@ -104,7 +104,7 @@ public sealed class Kit : IDisposable
         return output + error.Result;
     }
 
-    private static string GrousyProgram { get; } = FindGrousy();
+    public static string GrousyProgram { get; } = FindGrousy();
 
     private static string FindGrousy()
     {

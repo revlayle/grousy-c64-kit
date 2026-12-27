@@ -1,0 +1,7 @@
+{
+  "description": "Plays the songs and effects of the music folder",
+  "target": "c64",
+  "builds": {
+    "tester": { "main": "src/main.grousy", "output": "tester" }
+  }
+}
