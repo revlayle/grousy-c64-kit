@@ -7,6 +7,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # By hand: GitHub shows the button only when this file is on the default branch.
   workflow_dispatch:
 
 permissions:
