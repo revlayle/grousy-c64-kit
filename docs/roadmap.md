@@ -4,6 +4,11 @@ Milestones in order. The spec session owns this file. Moved on 2026-12-26 from G
 
 Grousy builds what the kit needs from it: `joystick` and `random.at` (its next milestone), "`sprites` for games", the game simulator, the C64 fast loader, and the C64 Ultimate's REU and turbo speeds. They are in its roadmap. Asked for on 2026-12-26, not yet there: an option of `grousy run` that logs each write to a range of addresses, with its cycle, so that a test can check the order of writes to a chip within a frame. No milestone waits for it.
 
+Also for Grousy's spec session, from A1 (2026-12-27); no milestone waits for these either:
+
+- **A way for a module to say that one `private` variable is shared by main and an interrupt on purpose,** and that the module handles it. The error E0560 stays the default. `sound` has four public variables only because this is missing.
+- **A variable that only left-out code uses keeps its byte** in `if COUNT != 0 && v == FX && fx_rank != 0 { return }`, with `COUNT` a constant 0: the code is left out, `fx_rank` is not. Nested `if`s leave out both.
+
 ## Kit 1: a cavern that generates itself
 
 The first version: modules and tools for a person who writes a C64 game in Grousy. The first game is the developer's: a vertical shooter that dives into a procedurally generated cavern, destroys a target at the bottom and flies back up the same way. The developer writes the game; the kit is what they would otherwise write by hand. Built in two parts, each with its own spec session first, its own branch, review and merge.
@@ -18,15 +23,16 @@ The first version: modules and tools for a person who writes a C64 game in Grous
 
 Settled on 2026-12-26: `docs/design.md`. Two milestones, each with its own branch, review and merge.
 
-#### A2: the first examples and the starter (after A1 and Grousy's `joystick`)
+#### A2: the first examples and the starter (next)
 
-`docs/design.md`, sections 4 and 5.
+`docs/design.md`, sections 4 and 5. What it needs is there: A1 is merged, and Grousy's `joystick` is on its `main`.
 
+- **First, in `modules/sound.grousy`: a refused effect changes nothing** (section 3.2), with a test in place of the one that holds the old behavior, and the module's comments and its cost brought up to date. The comparison with the old engine then has one more known difference.
 - **`examples/01-joystick-sprite`** and **`examples/02-sound-tester`.**
 - **`starter/`** with its build script. Kit 1b adds art files to it.
 - **The test that each copy of a module is the file in `modules/`.**
 
-Done when: the examples and the starter build in the tests and run in VICE, PAL and NTSC; and a copy of `starter/` outside this repository builds with its script.
+Done when: a refused effect leaves the one that plays as it would be without it; the examples and the starter build in the tests and run in VICE, PAL and NTSC; and a copy of `starter/` outside this repository builds with its script.
 
 After A2's merge the spec session writes the kit's user guide, with a section on writing instruments, songs and effects. The developer can start the cavern game from here; what is hard or unclear goes in its `gaps.md`, which is input for part B.
 

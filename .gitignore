@@ -6,3 +6,5 @@ TestResults/
 build/
 dist/
 cycle-logs/
+__pycache__/
+monitor.log

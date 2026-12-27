@@ -40,6 +40,8 @@ c64kit music <music folder> <output folder>
 - **Always writes `instruments.grousy` and `effects.grousy`,** also when their text files are missing or empty, since `sound` imports them (3.3).
 - **Deletes nothing.** The module of a song file that was removed stays until the person deletes it.
 - **Errors** go to standard error as `<file>:<line>:<column>: error: <what is wrong>. <how to fix it>`, as the compiler's do. One run reports the mistakes of all files, at most one for each line. If there is an error, nothing is written and the exit code is 1. Otherwise it is 0.
+- **A music folder that does not exist** is an error without a line.
+- **`instruments.txt` or `effects.txt` with capitals in its name** is an error on every system, which says to rename it: Linux can have both spellings in one folder.
 - **Without arguments, or with wrong ones,** it prints its usage; the exit code is 1.
 
 The parser of the song notation is in files of its own that know nothing of the SID, so that another platform's kit can take them. Instruments, effects and the stream are the SID's.
@@ -62,7 +64,7 @@ module sound(EFFECT_VOICE: u8 = 3, NTSC: bool = false)
 | `tick()` | Plays one frame. The game calls it once a frame, from its raster interrupt or from its main loop, but always from the same one |
 
 - `song`, `play` and `stop` are called from the main program and may be interrupted by `tick` at any point.
-- The engine's other names become `private`.
+- The engine's other names are `private`, except the four variables through which `song`, `play` and `stop` tell `tick` what to do (`ask`, `wanted`, `new_song`, `hush`): Grousy refuses a private variable that main and an interrupt share (E0560). Their comments say that they are for the engine only.
 - **`EFFECT_VOICE`** is 1, 2 or 3 (an `assert`). While an effect plays, the music's notes for that voice are counted but not heard; the voice comes back with its next note.
 - **The volume** (`$D418`) is set to 15 when a song starts and when an effect starts, so that effects are heard in a program that never played a song.
 - **`NTSC`** builds for a 60 Hz machine: the note table uses 1,022,727 Hz in place of 985,248, and every sixth `tick` returns at once, so that songs and effects keep their PAL speed. An effect's pitch and all slides are values for the SID and stay about 4% sharp. With `NTSC = false` none of this is in the program.
@@ -73,7 +75,8 @@ module sound(EFFECT_VOICE: u8 = 3, NTSC: bool = false)
 - **Vibrato has a depth.** `vib 1` is half of today's, 2 is today's, 3 is twice today's: the frequency's high byte, times 1, 2 or 4, added and subtracted.
 - **`arp 0 12 0` plays.** The arpeggio is on if either of its last two numbers is not 0.
 - **A tied note sounds as one note:** its gate stays on over the tie, also with `short`, which then counts from the end of the whole note.
-- **A note's age stops at 255 frames,** so that a long note does not begin its click and vibrato delay again.
+- **A note's age goes from 255 frames back to 240,** where the vibrato is at the same place, so that a long note does not begin its click and vibrato delay again, and its vibrato goes on without a break.
+- **A refused effect changes nothing.** When `play` asks for an effect less important than the one that plays, that one goes on in the same frame. In the old engine it stood still for the frame, so that shots made an explosion longer.
 
 ### 3.3 Leaving out music or effects
 
@@ -104,7 +107,7 @@ minor    pulse ad 05 sr 35 width 3 arp 0 3 7 short 1
 | `arp` | `0`, then two numbers from 0 to 95 | semitones above the note, a new one each frame |
 | `slide` | -128 to 127 | how much the pitch's high byte moves in a frame |
 | `click` | none | the first frame is noise |
-| `short` | 0 to 255 | the note stops this many frames before its end |
+| `short` | 0 to 255 | the note stops this many frames before its end, but not before its last sixteenth begins: a value above the song's tempo acts as the tempo |
 
 An option that is left out is 0. An unknown option, one given twice, or a value outside its range is an error.
 
@@ -150,7 +153,7 @@ In a voice:
 | `:` | where the song goes on after its end. Without it, the voice stops |
 | `\|` | nothing; it separates bars for the reader |
 
-**Every pass is the same.** When the instrument at the end of a `[ ]` part, or of the song's loop, is not the one that its first pass began with, the converter writes the instrument again at the start of the part.
+**Every pass is the same.** When the instrument at the end of a `[ ]` part, or of the song's loop, is not the one that its first pass began with, the converter writes the instrument again at the start of the part. It does not when the part sets an instrument before its first note or rest.
 
 **Errors,** besides text that cannot be read:
 
@@ -160,6 +163,7 @@ In a voice:
 - `^` with no note or rest directly before it (`|` and `l` may stand between);
 - nothing with a length in `[ ]` or after `:`. This would hang `tick`;
 - `:` in some of the song's voices and not in others that have notes; voices whose parts before `:`, or whose loops, have different lengths. The message gives each voice's length in bars;
+- a second `tempo` in a song;
 - songs without an `instruments.txt`.
 
 A mistake inside a pattern is reported at the pattern's own line, and one that spans lines at the line where it starts.

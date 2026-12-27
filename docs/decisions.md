@@ -36,3 +36,12 @@ Each with its date and reason, newest last. Taken over on 2026-12-26 from Grousy
 ## 2026-12-26: The unattended loop
 
 - **The kit has Grousy's `/cycle` and `tools/cycle.ps1`, copied.** The developer's. Replaces "without its unattended loop" in `docs/workflow.md`. Reason: part A's design is settled, and tests check most of it. The trade-off: a second copy of the script to keep up to date.
+
+## 2026-12-27: The questions from A1
+
+The developer accepted the spec session's proposals.
+
+- **A refused effect changes nothing.** Reason: "refused" should mean that; shots during an explosion made it longer. The trade-off: explosions under rapid fire end sooner than in the two games. Built at the start of A2.
+- **`short` acts at most in the note's last sixteenth, as built.** Reason: counting further back costs work for each voice in each frame, and the games use only 1 and 2, with tempos from 3 up. Rejected: an error or a warning, since songs of different tempos share the instruments.
+- **Four variables of the engine stay public,** marked as for the engine only, until Grousy can mark a private variable as shared on purpose (asked for in the roadmap). The trade-off: only a comment keeps a game from using them.
+- **As built, now in the design:** a note's age goes from 255 back to 240; a repeated part writes its instrument again only where it is needed; errors for a second `tempo`, a missing folder, and capitals in the names of `instruments.txt` and `effects.txt`.
