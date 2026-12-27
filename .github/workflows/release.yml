@@ -1,0 +1,98 @@
+# The kit's downloads. For each system: the tests, a zip with c64kit, the modules, the starter, the examples and the
+# guide (tools/package.ps1), and a try of that zip. On a pushed tag v*, a draft release with the zips. Nothing is
+# published: the developer reads the draft and publishes it. Run by hand (workflow_dispatch), it makes the zips as the
+# run's artifacts, without a release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The Grousy release that the tests run. 0.5.0 has no joystick module, which the starter and the examples need, so
+  # their tests are left out. With a newer release here, make TEST_FILTER empty.
+  GROUSY_VERSION: '0.5.0'
+  TEST_FILTER: 'FullyQualifiedName!~A_project_builds&FullyQualifiedName!~starter'
+
+jobs:
+  package:
+    name: Package (${{ matrix.rid }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest, exe: .exe }
+          - { rid: linux-x64, os: ubuntu-latest, exe: '' }
+          - { rid: osx-x64, os: macos-15-intel, exe: '' }
+          - { rid: osx-arm64, os: macos-latest, exe: '' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Get Grousy
+        run: |
+          name="grousy-$GROUSY_VERSION-${{ matrix.rid }}"
+          curl -fsSLO "https://github.com/revlayle/grousy/releases/download/v$GROUSY_VERSION/$name.zip"
+          unzip -q "$name.zip"
+          echo "GROUSY=$GITHUB_WORKSPACE/$name/grousy${{ matrix.exe }}" >> "$GITHUB_ENV"
+      - name: Test
+        run: dotnet test --filter "$TEST_FILTER"
+
+      # The version is the tag without its v, or the one in C64Kit.csproj when run by hand.
+      - name: Package
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { tools/package.ps1 ${{ matrix.rid }} -Version $env:GITHUB_REF_NAME.Substring(1) -Ref $env:GITHUB_REF_NAME }
+          else { tools/package.ps1 ${{ matrix.rid }} }
+
+      # The download as a person gets it: unpacked into a new folder, with a copy of the starter in another one.
+      - name: Try the download
+        run: |
+          unzip -q dist/grousy-c64-kit-*.zip -d try
+          kit="$(echo "$PWD"/try/*)"
+          for f in LICENSE README.md docs/guide.md modules/sound.grousy modules/LICENSE examples/LICENSE starter/README.md starter/LICENSE; do
+            test -s "$kit/$f"
+          done
+          test -z "$(find "$kit" -name build -o -name bin -o -name obj -o -name 'song_*.grousy')"
+          cp -r "$kit/starter" my-game
+          cd my-game
+          "$kit/c64kit${{ matrix.exe }}" music music src
+          for f in instruments effects song_game; do test -s "src/$f.grousy"; done
+          if [ "$RUNNER_OS" != Windows ]; then test -x build.sh; fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grousy-c64-kit-${{ matrix.rid }}
+          path: dist/grousy-c64-kit-*.zip
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip --draft --verify-tag \
+            --title "Grousy C64 kit ${GITHUB_REF_NAME#v}" --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"
