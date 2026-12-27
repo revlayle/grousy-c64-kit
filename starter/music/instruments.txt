@@ -1,0 +1,8 @@
+; The instruments of the songs, one on each line.
+;
+; name    wave   options
+lead      pulse  ad 09 sr 89 width 5 sweep 2 vib 2 short 2
+bass      pulse  ad 07 sr 58 width 4 sweep 4 short 2
+kick      tri    ad 06 sr 00 slide -3 click
+snare     noise  ad 07 sr 00 slide -2
+hat       noise  ad 02 sr 00

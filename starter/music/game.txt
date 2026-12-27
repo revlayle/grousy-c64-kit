@@ -1,0 +1,8 @@
+; The game's songs. This file becomes the module song_game, and the song is song_game.theme in the program.
+; Sound effects take voice 3 while they last, so it has the drums.
+
+song theme
+tempo 6
+v1 : @lead o4 l8 a4 >c <b a4 e4 | f4 a g f4 c4 | g4 >c <b >c4 <g4 | b4 a g d4 g4
+v2 : @bass o2 l8 [a a >a <a]2 | [f f >f <f]2 | [c c >c <c]2 | [g g >g <g]2
+v3 : [@kick o2 c8 @hat o6 c8 @snare o4 c8 @hat o6 c8]8

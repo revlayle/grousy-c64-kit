@@ -1,0 +1,6 @@
+{
+  "target": "c64",
+  "builds": {
+    "game": { "main": "src/main.grousy", "output": "game" }
+  }
+}

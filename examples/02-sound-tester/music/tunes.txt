@@ -1,0 +1,16 @@
+; Two songs. Each bar is 16 sixteenths, and '|' only shows where one ends.
+;
+; o4  the octave     <  >  an octave down, up     l8  the length of the notes that give none
+; a4  a note of a quarter     a4.  half as long again     r  a rest     [ ]2  twice     :  the loop starts here
+
+song cave
+tempo 8
+v1 : @flute o4 e2 a2 | >c4 <b4 a2 | g2 e2 | f4 e4 d2
+v2 : @minor o3 a2 a2 | @major f2 f2 | c2 g2 | @minor d2 @major e2
+v3 : @bass o2 l8 [a r a a]2 | [f r f f]2 | c r c c g r g g | d r d d e r e e
+
+song win
+tempo 5
+v1 @lead o4 c8 e8 g8 >c8 <g8 >c4. | e2. r4
+v2 @major o3 c2 g2 | c2. r4
+v3 @bass o2 c4 c4 g4 g4 | c2. r4

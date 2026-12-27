@@ -1,0 +1,107 @@
+// Plays the songs and effects of music/. Joystick 2: left and right choose, fire plays, down stops.
+import c64
+import effects                      // made by c64kit from music/effects.txt
+import joystick
+import song_tunes                   // made by c64kit from music/tunes.txt
+import sound(NTSC = false)          // true for a 60 Hz C64: the music then keeps its speed and pitch
+import text
+
+/// A song or an effect that can be chosen.
+struct Entry {
+    /// Its name in screen codes, and how long the name is.
+    name: ptr u8
+    length: u8
+    /// The song's address, or 0 for an effect.
+    song: ptr u8
+    /// The effect's number, or 0 for a song.
+    effect: u8
+}
+
+// For a new song or effect, add its name here and a line to ENTRIES.
+data CAVE = screen"SONG CAVE"
+data WIN = screen"SONG WIN"
+data SHOT = screen"EFFECT SHOT"
+data JUMP = screen"EFFECT JUMP"
+data COIN = screen"EFFECT COIN"
+data BOOM = screen"EFFECT BOOM"
+
+data ENTRIES: [Entry; _] = [
+    Entry { name = addr(CAVE), length = len(CAVE), song = addr(song_tunes.cave) },
+    Entry { name = addr(WIN), length = len(WIN), song = addr(song_tunes.win) },
+    Entry { name = addr(SHOT), length = len(SHOT), effect = effects.SHOT },
+    Entry { name = addr(JUMP), length = len(JUMP), effect = effects.JUMP },
+    Entry { name = addr(COIN), length = len(COIN), effect = effects.COIN },
+    Entry { name = addr(BOOM), length = len(BOOM), effect = effects.BOOM },
+]
+
+data HELP1 = screen"LEFT, RIGHT: CHOOSE"
+data HELP2 = screen"FIRE: PLAY   DOWN: STOP"
+const NAME_LINE: ptr u8 = c64.SCREEN + 10 * 40      // the name is in the middle of the screen
+
+var chosen: u8                      // the entry on the screen
+var frames: u8                      // counts the frames; the interrupt adds 1
+
+/// Runs once in each frame, at raster line 251, whatever the main program does at that time.
+interrupt fn frame() {
+    c64.vic.irq_status = 1          // tells the VIC that its interrupt was seen
+    sound.tick()
+    frames += 1
+}
+
+fn main() {
+    c64.chrout(147)                 // clears the screen; after kernal_off() this is not possible
+    text.put(c64.SCREEN + 2 * 40 + 10, addr(HELP1), len(HELP1))
+    text.put(c64.SCREEN + 4 * 40 + 8, addr(HELP2), len(HELP2))
+    show_name()
+    start_interrupt()
+    while true {
+        wait_frame()
+        joystick.read2()
+        var pressed: u8 = joystick.two.pressed
+        if pressed & joystick.LEFT != 0 {
+            if chosen == 0 { chosen = len(ENTRIES) }
+            chosen -= 1
+            show_name()
+        }
+        if pressed & joystick.RIGHT != 0 {
+            chosen += 1
+            if chosen == len(ENTRIES) { chosen = 0 }
+            show_name()
+        }
+        if pressed & joystick.FIRE != 0 { play_chosen() }
+        if pressed & joystick.DOWN != 0 { sound.stop() }
+    }
+}
+
+/// Makes the VIC call frame() at line 251, the first one below the picture.
+fn start_interrupt() {
+    c64.kernal_off()                // interrupts now go to our handler; they are held off until interrupts_on()
+    c64.set_irq(addr(frame))
+    c64.vic.control1 = c64.vic.control1 & $7F       // bit 8 of the line's number is 0
+    c64.vic.raster = 251
+    c64.vic.irq_status = 1          // forgets an interrupt from before
+    c64.vic.irq_enable = 1
+    c64.interrupts_on()
+}
+
+/// Waits until the interrupt has counted the next frame.
+fn wait_frame() {
+    var now: u8 = frames
+    while frames == now { }
+}
+
+/// Writes the name of the chosen entry in the middle of its line.
+fn show_name() {
+    for i in 0..40 { NAME_LINE[i] = ' ' }
+    var length: u8 = ENTRIES[chosen].length
+    text.put(NAME_LINE + ((40 - length) >> 1), ENTRIES[chosen].name, length)
+}
+
+/// Plays the chosen song or effect. An effect that is less important than the one that plays is not heard.
+fn play_chosen() {
+    if ENTRIES[chosen].effect == 0 {
+        sound.song(ENTRIES[chosen].song)
+    } else {
+        sound.play(ENTRIES[chosen].effect)
+    }
+}

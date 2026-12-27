@@ -1,0 +1,333 @@
+module sound(EFFECT_VOICE: u8 = 3, NTSC: bool = false)
+
+//! Music on the SID's three voices, and sound effects that take one voice while they last.
+//!
+//! c64kit writes the music and the effects from text files, into modules beside this one:
+//!
+//!     c64kit music music src
+//!
+//!     import sound
+//!     import effects
+//!     import song_front
+//!     ...
+//!     sound.song(addr(song_front.title))
+//!     while true {
+//!         ... wait for the next frame ...
+//!         sound.tick()
+//!         if hit { sound.play(effects.BOOM) }
+//!     }
+//!
+//! The game calls tick() once in each frame, from its raster interrupt or from its main loop, but always from
+//! the same one. song(), play() and stop() are for the main program. tick() may interrupt them at any point.
+//!
+//! Parameters: import sound(EFFECT_VOICE = 1, NTSC = true)
+//!   EFFECT_VOICE  the voice that the effects take, 1 to 3. While an effect plays, the music's notes for that
+//!                 voice are counted but not heard. The voice comes back with its next note.
+//!   NTSC          builds for a 60 Hz machine: other note values, and every sixth tick() does nothing, so that
+//!                 songs and effects keep their speed. The pitch of effects, and slides, are about 4% sharp.
+//!
+//! Uses all of the SID but the filter: $D418 is set to 15 (full volume, no filter) when a song or an effect starts.
+//! Without songs, or without effects, in the music folder, the code and the variables for them are not in the program.
+//!
+//! Cost, measured with the songs and effects of two finished games:
+//!
+//!                       bytes, without the songs' own    cycles of tick(): average    at worst
+//!     music             1,150                            950 to 1,320                 2,250
+//!     effects           180                              70                           170
+//!     both              1,350                            as music                     2,250
+//!     nothing plays     -                                42                           42
+//!
+//! The tick that starts a song takes up to 2,700. While an effect plays, tick() takes about 300 less, since the music
+//! has one voice less to play. About 95 bytes of variables, 50 of them in zero page. NTSC adds 15 bytes and 13 cycles.
+import c64
+import effects
+import instruments
+
+assert EFFECT_VOICE >= 1 && EFFECT_VOICE <= 3, "EFFECT_VOICE must be 1, 2 or 3"
+
+private const SID: ptr u8 = $D400
+private data VOICE: [u8; 3] = [0, 7, 14]        // each voice's first register
+private const FX = EFFECT_VOICE - 1             // the effects' voice, 0 to 2
+private const FX_SID: ptr u8 = $D400 + FX * 7   // and its first register
+
+// Values in a voice's stream. c64kit writes them (tools/C64Kit/Sid/VoiceStream.cs):
+//   0-95 a note, C0 to B7
+private const REST = 96
+private const HOLD = 97                         // the note before it goes on
+private const LENGTH = $80                      // + n: the notes after it last n + 1 sixteenths
+private const INSTRUMENT = $C0                  // + i: the notes after it have instrument i
+private const REPEAT = $E0                      // then n: what follows, up to REPEAT_END, plays n times
+private const REPEAT_END = $E1
+private const GO_TO = $FE                       // then low, high: go on at this offset in the stream
+// and $FF: the end, the voice stays silent
+
+/// The SID's clock in Hz.
+private const fn clock() -> int {
+    if NTSC { return 1022727 }
+    return 985248
+}
+
+private data NOTE: [u16; 96] = [min(65535, round(440 * pow(2, (i - 57) / 12.0) * 16777216 / clock())) for i in 0..96]
+private data WOBBLE: [u8; 8] = [0, 1, 1, 1, 0, 2, 2, 2]         // vibrato: 1 = above the note, 2 = below it
+
+private var skip: u8                    // NTSC: ticks since the last one that did nothing
+
+private var playing: bool
+private var tempo: u8                   // frames in a sixteenth
+private var count: u8                   // frames left of this sixteenth
+private var at: [u16; 3]                // each voice's place in its stream
+private var base: [u16; 3]              // the start of its stream
+private var back: [u16; 3]              // the start of the repeated part
+private var times: [u8; 3]              // passes left of it
+private var length: [u8; 3]             // sixteenths of the notes
+private var left: [u8; 3]               // sixteenths left of this note
+private var ins: [u8; 3]                // instrument
+private var note: [u8; 3]               // REST = silent
+private var age: [u8; 3]                // frames since the note began
+private var width: [u8; 3]              // pulse width, bits 4-11
+private var pitch: [u8; 3]              // what a slide has added to the high byte
+private var turn: [u8; 3]               // arpeggio step, 0-2
+
+private var fx_rank: u8                 // importance of the effect that plays, 0 = none
+private var fx_part: u8
+private var fx_left: u8                 // frames left of this part
+private var fx_pitch: u8
+
+// How song(), play() and stop() tell tick() what to do. Not for the game: Grousy has no private variable that
+// the main program and an interrupt share.
+/// For the engine only: the effect asked for, 0 = none.
+var ask: u8
+/// For the engine only: the song asked for.
+var wanted: ptr u8
+/// For the engine only: true when 'wanted' is a song to start.
+var new_song: bool
+/// For the engine only: true when tick() must forget all that plays.
+var hush: bool
+
+/// Starts a song at the next tick(), from its beginning. An effect that plays goes on.
+/// @param s the song's address: addr(song_front.title)
+fn song(s: ptr u8) {
+    if instruments.COUNT != 0 {
+        new_song = false                // tick() must not see half of an address
+        wanted = s
+        new_song = true
+    }
+}
+
+/// Starts an effect at the next tick(), unless a more important one plays or was asked for in this frame.
+/// @param n the effect: effects.BOOM
+fn play(n: u8 using X) {
+    if effects.COUNT != 0 {
+        if effects.IMPORTANCE[n] >= effects.IMPORTANCE[ask] { ask = n }
+    }
+}
+
+/// Silence at once, music and effects. A song() or play() after it starts at the next tick() as usual.
+fn stop() {
+    if effects.COUNT != 0 { ask = 0 }   // before 'hush': a tick() after that starts nothing
+    if instruments.COUNT != 0 { new_song = false }
+    hush = true
+    for i in 0..25 { SID[i] = 0 }
+}
+
+/// Plays one frame. Call it once in each frame.
+fn tick() {
+    if NTSC {
+        skip += 1
+        if skip == 6 { skip = 0; return }
+    }
+    if hush {
+        hush = false
+        if instruments.COUNT != 0 { playing = false }
+        if effects.COUNT != 0 { fx_rank = 0 }
+    }
+    if instruments.COUNT != 0 {
+        if new_song { start_song() }
+        if playing { play_music() }
+    }
+    if effects.COUNT != 0 { play_effect() }
+}
+
+/// A song is 7 bytes: the tempo, and the addresses of the three voices' streams.
+private fn start_song() {
+    new_song = false
+    var s: ptr u8 = wanted
+    for v in 0..3 {
+        var a: u16 = (s[(v << 1) + 2] as u16) << 8 | s[(v << 1) + 1] as u16
+        at[v] = a
+        base[v] = a
+        left[v] = 1                     // the first note begins in this tick
+        length[v] = 4
+        note[v] = REST
+        ins[v] = 0
+        times[v] = 0
+    }
+    tempo = s[0]
+    count = 1
+    c64.sid.volume = 15
+    playing = true
+}
+
+private inline fn play_music() {
+    count -= 1
+    var beat: bool = count == 0
+    if beat { count = tempo }
+    for v in 0..3 {
+        if beat {
+            left[v] -= 1
+            if left[v] == 0 { event(v) }
+        }
+        if note[v] < REST { sing(v) }
+    }
+}
+
+/// Reads the stream up to the next note or rest.
+private fn event(v: u8) {
+    var p: ptr u8 = at[v] as ptr u8
+    while true {
+        var b: u8 = p[0]
+        p += 1
+        if b <= HOLD {
+            left[v] = length[v]
+            if b != HOLD { begin(v, b) }
+            break
+        }
+        if b < INSTRUMENT {
+            length[v] = (b & 63) + 1
+        } else if b < REPEAT {
+            ins[v] = b & 31
+        } else if b == REPEAT {
+            times[v] = p[0]
+            p += 1
+            back[v] = p as u16
+        } else if b == REPEAT_END {
+            times[v] -= 1
+            if times[v] != 0 { p = back[v] as ptr u8 }
+        } else if b == GO_TO {
+            p = (base[v] + ((p[1] as u16) << 8 | p[0] as u16)) as ptr u8
+        } else {
+            p -= 1                      // the end: stay here, silent
+            left[v] = 255
+            begin(v, REST)
+            break
+        }
+    }
+    at[v] = p as u16
+}
+
+/// Begins a note, or ends the one before with a rest. sing() sets the pitch and the wave, also in the first frame.
+private fn begin(v: u8, n: u8) {
+    note[v] = n
+    age[v] = 0
+    pitch[v] = 0
+    turn[v] = 0
+    if effects.COUNT != 0 {             // nested, not &&: without effects fx_rank is then not in the program
+        if v == FX && fx_rank != 0 { return }
+    }
+    var r: u8 = VOICE[v]
+    if n == REST {
+        SID[r + 4] = instruments.WAVE[ins[v]] & $FE
+        return
+    }
+    var i: u8 = ins[v]
+    width[v] = instruments.WIDTH[i] << 4
+    SID[r + 4] = 0
+    SID[r + 5] = instruments.AD[i]
+    SID[r + 6] = instruments.SR[i]
+}
+
+/// One frame of a note: arpeggio, slide, vibrato, pulse width, and the end of its gate.
+private fn sing(v: u8) {
+    var a: u8 = age[v]
+    if a == 255 { age[v] = 240 } else { age[v] = a + 1 }        // never 0 again; 240 is where the vibrato goes on
+    if effects.COUNT != 0 {
+        if v == FX && fx_rank != 0 { return }
+    }
+    var i: u8 = ins[v]
+    var r: u8 = VOICE[v]
+    var n: u8 = note[v]
+    if instruments.ARP1[i] | instruments.ARP2[i] != 0 {
+        var t: u8 = turn[v]
+        if t == 1 { n += instruments.ARP1[i] }
+        if t == 2 { n += instruments.ARP2[i]; t = 255 }
+        turn[v] = t + 1
+    }
+    var f: u16 = NOTE[n]
+    var s: u8 = instruments.SLIDE[i]
+    if s != 0 {
+        s += pitch[v]
+        pitch[v] = s
+        if s >= 128 && f.hi < 0 - s { f = 256 } else { f += (s as u16) << 8 }
+    }
+    var depth: u8 = instruments.VIB[i]
+    if a >= 10 && depth != 0 {
+        var w: u8 = WOBBLE[(a >> 1) & 7]
+        var amount: u16 = f.hi          // times 1, 2 or 4 for a depth of 1, 2 or 3
+        if depth >= 2 { amount <<= 1 }
+        if depth == 3 { amount <<= 1 }
+        if w == 1 { f += amount }
+        if w == 2 { f -= amount }
+    }
+    SID[r] = f.lo
+    SID[r + 1] = f.hi
+    var wide: u8 = width[v] + instruments.SWEEP[i]
+    width[v] = wide
+    SID[r + 2] = wide << 4
+    SID[r + 3] = wide >> 4
+    var wave: u8 = instruments.WAVE[i]
+    if a == 0 { wave = instruments.FIRST[i] }
+    if left[v] == 1 && count <= instruments.SHORT[i] {
+        if !held(v) { wave &= $FE }
+    }
+    SID[r + 4] = wave
+}
+
+/// True when a tie makes the note of this voice longer: a HOLD is next in the stream, perhaps after a LENGTH.
+private fn held(v: u8) -> bool {
+    var p: ptr u8 = at[v] as ptr u8
+    var b: u8 = p[0]
+    if b >= LENGTH && b < INSTRUMENT { b = p[1] }
+    return b == HOLD
+}
+
+// A new effect that is refused changes nothing: the one that plays goes on in the same frame.
+private inline fn play_effect() {
+    if ask != 0 {
+        var new: u8 = ask
+        ask = 0
+        if effects.IMPORTANCE[new] >= fx_rank {
+            fx_rank = effects.IMPORTANCE[new]
+            c64.sid.volume = 15
+            start_part(effects.FIRST[new])
+            return
+        }
+    }
+    if fx_rank != 0 {
+        fx_left -= 1
+        if fx_left == 0 {
+            if effects.MORE[fx_part] != 0 { start_part(fx_part + 1) } else { end_effect() }
+        } else {
+            fx_pitch += effects.SLIDE[fx_part]
+            FX_SID[1] = fx_pitch
+        }
+    }
+}
+
+private fn start_part(n: u8 using X) {
+    fx_part = n
+    fx_left = effects.FRAMES[n]
+    fx_pitch = effects.PITCH[n]
+    FX_SID[4] = 0
+    FX_SID[5] = effects.AD[n]
+    FX_SID[6] = effects.SR[n]
+    FX_SID[3] = 6
+    FX_SID[0] = 0
+    FX_SID[1] = fx_pitch
+    FX_SID[4] = effects.WAVE[n]
+}
+
+private inline fn end_effect() {
+    fx_rank = 0
+    FX_SID[4] = 0
+    if instruments.COUNT != 0 { note[FX] = REST }       // the music comes back with its next note
+}

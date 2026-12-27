@@ -207,12 +207,13 @@ def record(game):
                 last = frame
 
 
-# The test ReferenceTests plays the same.
+# The test ReferenceTests plays the same, and in "effects" also a SHOT at frame 80, which BOOM refuses: in the old engine
+# BOOM would stand still for that frame, in the new one the SHOT changes nothing.
 RECORDINGS = [
     ("clear", ("song_jingles", "clear"), [], 400),
     ("over", ("song_jingles", "over"), [], 500),
     ("notation", ("song_notation", "all"), [], 1500),
-    ("effects", ("song_notation", "all"), [(20, "SHOT"), (60, "BONUS"), (75, "BOOM"), (80, "SHOT"), (130, "DIE"), (300, "SHOT")], 400),
+    ("effects", ("song_notation", "all"), [(20, "SHOT"), (60, "BONUS"), (75, "BOOM"), (130, "DIE"), (300, "SHOT")], 400),
 ]
 
 if __name__ == "__main__":

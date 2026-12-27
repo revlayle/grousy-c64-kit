@@ -13,6 +13,7 @@ public class ReferenceTests
     public void A_song_plays_as_in_the_old_engine(string recording, string song) =>
         Compare(recording, (0, $"sound.song(addr({song}))"));
 
+    /// <summary>The recording has no SHOT at frame 80: BOOM refuses it, which the old engine did with a frame's wait.</summary>
     [Fact]
     public void Effects_over_a_song_play_as_in_the_old_engine() =>
         Compare("effects", (0, "sound.song(addr(song_notation.all))"), (20, "sound.play(effects.SHOT)"), (60, "sound.play(effects.BONUS)"),

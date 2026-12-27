@@ -1,0 +1,5 @@
+# What grousy builds, and what c64kit writes from music/
+build/
+src/instruments.grousy
+src/effects.grousy
+src/song_*.grousy

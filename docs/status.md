@@ -4,15 +4,42 @@ Owned by the coding session. Updated at the end of every coding session.
 
 ## Current
 
-**A1, the converter and the sound engine, is built** on the branch `a1-sound`. The two must-fix findings of its first review (`docs/reviews/a1.md`) are fixed, and the second (`docs/reviews/a1-followup.md`) found it ready to merge. That review's four suggestions are done too. Nobody has listened to it yet: the developer does that before `/merge` (below).
+**A2, the first examples and the starter, is built** on the branch `a2-starter`, and waits for its first review. A1 is merged. Nobody has listened to the music of the example and the starter yet: the developer does that before `/merge` (below).
 
-- `tools/C64Kit/`: `c64kit music`. `Songs/` is the notation, which knows nothing of the SID; `Sid/` is the instruments, the effects, the stream and the modules that it writes.
-- `modules/sound.grousy`: the engine.
-- `tests/C64Kit.Tests/`: 191 tests, about 11 seconds. They need the `grousy` program (`GROUSY`, or in `PATH`).
-- `tests/old-engine/compare.py`: the comparison with the two games' engine, and the recordings for `ReferenceTests`.
+- `modules/sound.grousy`: a refused effect changes nothing (design 3.2).
+- `examples/01-joystick-sprite`, `examples/02-sound-tester`, and `starter/` with `build.bat` and `build.sh`.
+- `tests/C64Kit.Tests/`: 202 tests, about 20 seconds. They need the `grousy` program (`GROUSY`, or in `PATH`), a build of Grousy's `main` that has `joystick`.
+- `tests/C64Kit.Tests/ProjectTests.cs`: each folder in `examples/`, and the starter, builds for PAL and NTSC without a warning; a copy of the starter in another folder builds with its script, which stops at the first error; each copy of a module is the file in `modules/`. After a change in `modules/`, copy the file to the examples and the starter.
+- `tests/vice/projects.py`: the examples and the starter in VICE, with a joystick that presses itself.
 - `tests/vice/listen.py`: a song and all effects in VICE, PAL and NTSC, checked store by store; with `--hear`, for a person to listen.
+- `tests/old-engine/compare.py`: the comparison with the two games' engine, and the recordings for `ReferenceTests`.
+- `tools/C64Kit/`: `c64kit music`. `Songs/` is the notation, which knows nothing of the SID; `Sid/` is the instruments, the effects, the stream and the modules that it writes.
 
-The scripts need Python 3; `compare.py` also Pillow, since the games' converter imports it. Both use the debug build of `c64kit` (`dotnet build GrousyC64Kit.slnx`).
+The scripts need Python 3; `compare.py` and `projects.py` also Pillow. All use the debug build of `c64kit` (`dotnet build GrousyC64Kit.slnx`).
+
+### A2 in VICE (2026-12-27)
+
+`python tests/vice/projects.py`, all as expected on PAL and NTSC:
+
+- **The ship** of the example and of the starter stops with its whole shape inside the picture, at the lower right and the upper left.
+- **`sound.tick()` runs once in each frame,** at most 8 cycles early or late, in the starter's main loop and in the tester's interrupt.
+- **The calls:** each press of fire is one `play()` or `song()`, and down is one `stop()`. The tester shows the right name after going past the end of the list.
+
+The script presses by writing to CIA 1's port A, which pulls the joystick's lines low. A real joystick was not tried. `listen.py` gives the same registers as the emulator for the three new songs with their effects.
+
+`build.bat` is run by the tests. `build.sh` was run by hand in Git Bash, from a copy outside the repository; the tests run it on other systems than Windows.
+
+### To see and hear A2
+
+In `starter/`, run `build.bat` (with `C64KIT` and `GROUSY` set, or both programs in `PATH`) and start `build/game/game.prg`. In `examples/02-sound-tester`, the commands are in its `README.md`. The songs and effects are new, written without hearing them.
+
+### The refused effect
+
+- One byte more. The average is the same; a frame with a refused effect costs 20 cycles more than without it, so an effect's worst frame is now about 170 cycles.
+- The recording for `ReferenceTests` leaves out the SHOT that BOOM refuses, and the test plays it: it must change nothing.
+- `compare.py` gives the same as for A1 with both games. Its plan has no refused effect, so this known difference does not show there.
+
+## From A1
 
 ### To listen
 
@@ -42,7 +69,7 @@ Measured in the emulator, `tick()` with its call. Bytes are without the tables o
 | | Bytes | Cycles, average | Cycles, worst |
 |---|---|---|---|
 | Music | 1,150 | 950 to 1,320, by song | 2,207 (`song_stage4.boss`, `../c64-run-and-gun`) |
-| Effects | 180 | 71 (`DIE`) | 149 |
+| Effects | 181 | 71 (`DIE`) | 169, with a refused effect (149, and 20 for refusing) |
 | Both | 1,350 | about 300 less than music while an effect plays | as music |
 | Nothing plays | | 42 | 42 |
 
@@ -51,31 +78,17 @@ Measured in the emulator, `tick()` with its call. Bytes are without the tables o
 - The old engine took about 100 cycles a frame less (1,199 against 1,319 in `song_stage6.boss`).
 - The worst frames were looked for in the busiest songs, not in all.
 
-### The first review's findings
-
-- **A misplaced `:`, `[` or `]`, or a second `:`, gives only its own error.** The voice's lengths are then not compared with the other voices'. The same now goes for a second dot on a length from `l`, which had the same fault. In the review's example the `:` is at 2:12, not 2:10.
-- **`monitor.log` and `compare.py`'s `__pycache__` are out of the repository.** Until `.gitignore` has them (question 8), do not add them again with `git add -A`.
-
-### The second review's suggestions
-
-- **`Instruments.txt` or `Effects.txt` with capitals** gives an error that says to rename it, on every system. It is not accepted, since Linux can have both spellings in one folder (question 6).
-- **An empty `[ ]`** gives only its own error: the voices are then not compared.
-- **Comments:** `play_effect` says that a refused effect holds up the one that plays, and `Names.cs` names the right test.
-
 ## Known limitations
 
 - `vib` on the highest notes: on B in octave 7 the vibrato goes past the SID's highest pitch and wraps to a low one. The old engine has this too.
-- `short` acts only in a note's last sixteenth (question 3).
+- `short` acts only in a note's last sixteenth (design 3.5).
 
 ## Questions for the spec session
 
 None is blocking. What the code does now is provisional.
 
-1. **Four variables of the engine are public** (`ask`, `wanted`, `new_song`, `hush`), though section 3.1 says `private`. Grousy refuses a private variable that main and an interrupt both use (E0560), also when it is `volatile`. Their comments say "for the engine only". Should Grousy get a way to say that a module handles this itself?
-2. **A refused effect holds up the one that plays.** When `play` asks for a less important effect, the one that plays stands still for that frame, so that shots during an explosion make it longer. The old engine does the same, and section 3.2 does not list it, so it is kept (a test has it). The fix is a few bytes; should it be made?
-3. **`short` larger than the tempo.** Section 3.5 allows 0 to 255 frames before the note's end, but the engine looks only at the last sixteenth: `short 10` at tempo 6 stops 6 frames before the end. Kept as it was. Should the engine count further back, or the text say so?
-4. **"A note's age stops at 255 frames"** would also stop the vibrato at one pitch. The age goes back to 240 instead, where the vibrato is at the same place, so that it goes on without a break.
-5. **The instrument of a repeated part** is written again only when a note or rest comes before the part's first `@`. In `[@kick c @hat c]4` it would be a wasted byte. It sounds the same as section 3.7's words.
-6. **Errors that the design does not list:** a second `tempo` in a song, a folder that does not exist (without a file and line), and `instruments.txt` or `effects.txt` with capitals in its name.
-7. **For Grousy:** in `if COUNT != 0 && v == FX && fx_rank != 0 { return }` with `COUNT` a constant 0, the code is left out but the variable `fx_rank` keeps its byte. Nested `if`s leave it out too, and the engine is written so.
-8. **`.gitignore`** should get `__pycache__/` and `monitor.log`: running the Python scripts and VICE can make them again.
+1. **`.gitignore` files in `starter/` and `examples/02-sound-tester/`** leave out `build/` and what `c64kit` writes. They are there, not in the repository's own, because a person's copy needs them too. The design does not list them.
+2. **`.gitattributes`** is new: `*.grousy` and `*.sh` have LF in every checkout, `*.bat` CRLF. Without it Git on Windows gives `build.sh` line ends that a shell cannot read.
+3. **The starter has no `README.md`,** as the design lists none. What the scripts need is in their first lines. Should it have one, or does the user guide do this?
+4. **The repository's `README.md`** still says "There is nothing to use yet", and does not name the Grousy version.
+5. **For Grousy:** in an array of structs with an array field, `ENTRIES[chosen].name[i]` with two variable indexes gives "Only arrays and pointers can be indexed", though `name` is an array. And text cannot stand in a table (`name = addr(screen"BOOM")`), so the sound tester has a `data` line for each name besides its line in `ENTRIES`.

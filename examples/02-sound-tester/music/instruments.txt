@@ -1,0 +1,15 @@
+; The instruments of the songs. Change a number, build and listen.
+;
+; wave      tri, saw, pulse or noise
+; ad, sr    attack and decay, sustain and release, two hex digits each, as the SID has them
+; width     the pulse wave's width, 0 to 15, 8 = square      sweep   how much the width moves in a frame
+; vib       vibrato, 0 to 3        arp     0 and two more notes above it, played in turn
+; slide     how much the pitch moves in a frame              click   the first frame is noise
+; short     the note stops this many frames early
+;
+; name    wave   options
+lead      pulse  ad 09 sr 89 width 5 sweep 2 vib 2 short 2
+flute     tri    ad 38 sr A8 vib 1 short 2
+bass      pulse  ad 07 sr 58 width 4 sweep 4 short 2
+minor     pulse  ad 28 sr 48 width 3 arp 0 3 7 short 1
+major     pulse  ad 28 sr 48 width 3 arp 0 4 7 short 1

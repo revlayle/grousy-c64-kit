@@ -1,0 +1,101 @@
+// Your game. build.bat or build.sh makes build/game/game.prg from it.
+//
+// The main loop at main() is the whole game: what happens in a frame, from top to bottom.
+import c64
+import effects                      // made by c64kit from music/effects.txt
+import joystick
+import song_game                    // made by c64kit from music/game.txt
+import sound(NTSC = false)          // true for a 60 Hz C64: the music then keeps its speed and pitch
+import text
+
+const SPEED = 2                     // pixels in a frame
+
+// Where the whole ship is on the screen: the picture is 320 x 200 pixels, and a sprite 24 x 21.
+const LEFT_EDGE = 24
+const RIGHT_EDGE = LEFT_EDGE + 320 - 24
+const TOP_EDGE = 50
+const BOTTOM_EDGE = TOP_EDGE + 200 - 21
+
+var x: u16 = 172                    // more than a byte: the picture is wider than 256 pixels
+var y: u8 = 140
+
+var shape: [u8; 63] @ $0340         // free memory that the VIC sees, for one sprite's shape
+var pointer0: u8 @ $07F8            // which shape sprite 0 has: the byte is behind the screen's text
+
+data HELP = screen"JOYSTICK 2 MOVES THE SHIP. FIRE!"
+
+// The ship: 21 rows of 24 pixels, 3 bytes each.
+data SHIP: [u8; 63] = [
+    0b00000000, 0b00011000, 0b00000000,
+    0b00000000, 0b00011000, 0b00000000,
+    0b00000000, 0b00111100, 0b00000000,
+    0b00000000, 0b00111100, 0b00000000,
+    0b00000000, 0b01100110, 0b00000000,
+    0b00000000, 0b01100110, 0b00000000,
+    0b00000000, 0b11100111, 0b00000000,
+    0b00000000, 0b11111111, 0b00000000,
+    0b00000001, 0b11111111, 0b10000000,
+    0b00000001, 0b11111111, 0b10000000,
+    0b00000011, 0b11111111, 0b11000000,
+    0b00000111, 0b11111111, 0b11100000,
+    0b00001111, 0b11111111, 0b11110000,
+    0b00011111, 0b11111111, 0b11111000,
+    0b00111111, 0b11111111, 0b11111100,
+    0b01111111, 0b11111111, 0b11111110,
+    0b11111110, 0b11111111, 0b01111111,
+    0b11111000, 0b01111110, 0b00011111,
+    0b11100000, 0b00111100, 0b00000111,
+    0b10000000, 0b00111100, 0b00000001,
+    0b00000000, 0b00011000, 0b00000000
+]
+
+fn main() {
+    c64.cia_irqs_off()              // the KERNAL's interrupt could make wait_frame() miss its line
+    c64.chrout(147)                 // clears the screen
+    c64.vic.border = c64.BLACK
+    c64.vic.background = c64.BLACK
+    text.put(c64.SCREEN + 4, addr(HELP), len(HELP))
+    setup_ship()
+    sound.song(addr(song_game.theme))
+    while true {
+        wait_frame()
+        // The music plays one step for each frame. When a frame's work can take longer than a frame, this loop misses
+        // frames and the music slows down. Then call tick() from a raster interrupt, as examples/02-sound-tester does.
+        sound.tick()
+        joystick.read2()
+        move_ship()
+        show_ship()
+        if joystick.two.pressed & joystick.FIRE != 0 { sound.play(effects.SHOT) }
+    }
+}
+
+/// Waits for the first line below the picture. It comes once in a frame, 50 times a second (60 on NTSC).
+fn wait_frame() {
+    while c64.vic.raster != 251 { }
+    while c64.vic.raster == 251 { }     // so that a short frame's work does not run twice
+}
+
+/// Copies the ship to where the VIC can show it, and turns its sprite on.
+fn setup_ship() {
+    for i in 0..63 { shape[i] = SHIP[i] }
+    pointer0 = $0340 / 64           // the VIC counts sprite shapes in blocks of 64 bytes
+    c64.vic.sprite_color[0] = c64.YELLOW
+    show_ship()
+    c64.vic.sprite_enable = 1
+}
+
+/// Moves the ship by what is down on the joystick, up to the edges of the picture.
+fn move_ship() {
+    var held: u8 = joystick.two.held
+    if held & joystick.LEFT != 0 && x >= LEFT_EDGE + SPEED { x -= SPEED }
+    if held & joystick.RIGHT != 0 && x <= RIGHT_EDGE - SPEED { x += SPEED }
+    if held & joystick.UP != 0 && y >= TOP_EDGE + SPEED { y -= SPEED }
+    if held & joystick.DOWN != 0 && y <= BOTTOM_EDGE - SPEED { y += SPEED }
+}
+
+/// Gives the ship's place to the VIC.
+fn show_ship() {
+    c64.vic.sprite0_x = x.lo
+    c64.vic.sprite_x_msb = x.hi     // bit 0 is the ninth bit of sprite 0's x
+    c64.vic.sprite0_y = y
+}

@@ -1,0 +1,13 @@
+; The sound effects. A name and how important it is: a less important effect does not stop a more important one.
+; The lines below it are played in turn:
+;
+; wave  ad sr  pitch  slide in a frame  frames
+SHOT 1
+  pulse 06 00   80 -6  9
+JUMP 1
+  tri   07 00   20  4 12
+COIN 2
+  pulse 05 00   70  0  4
+  pulse 09 00  105  0 12
+BOOM 3
+  noise 0B 00   36 -1 28
