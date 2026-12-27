@@ -4,7 +4,7 @@ Owned by the coding session. Updated at the end of every coding session.
 
 ## Current
 
-**A3, the first release, is built** on the branch `a3-release`, and waits for its first review. A1 and A2 are merged. **One "done when" item is open: the workflow has not run on GitHub,** because the kit has no repository there yet. Only the developer can make one ("To release", below).
+**A3, the downloads, is built** on the branch `a3-release`, and waits for its second review. A1 and A2 are merged. The roadmap no longer asks for a run on GitHub in A3 (`docs/decisions.md`, 2026-12-27), which was the only open point of the first review. The repository now exists, and a first run there failed on Windows. That is corrected, but the corrected workflow has not run on GitHub.
 
 - `tools/package.ps1`: makes the download for one system, `dist/grousy-c64-kit-<version>-<rid>.zip`. By hand: `pwsh tools/package.ps1 win-x64`. It takes everything but `c64kit` from the last commit, so commit first.
 - `.github/workflows/release.yml`: for each of four systems (macOS has two), the tests, the package and a try of it; for a tag, a draft release.
@@ -27,15 +27,23 @@ Checked on Windows, by hand:
 
 - **The Windows download:** the workflow's "Try the download" step passes. A copy of its starter, in a folder outside this repository with spaces in its name, builds with `build.bat` and with `build.sh`, with the download's `c64kit` and a build of Grousy's `main`. Both give the same program.
 - **`c64kit` in it** is one file of 13 MB (the zip is 6 MB). It writes the same modules as the debug build for the reference music and the sound tester's.
-- **The Linux and both macOS downloads** are made on Windows without an error, but nobody has run them. The workflow makes and tries them on their own systems.
 - **A link that names nothing** in the repository stops `package.ps1`, with the page and the link.
-- **The workflow file** was checked with `actionlint`. It does not know the runner `macos-15-intel`, which Grousy's workflow also uses.
+- **The workflow file** was checked with `actionlint` (not again after the correction below). It does not know the runner `macos-15-intel`, which Grousy's workflow also uses.
 - **The workflow's tests** were run on Windows with the released Grousy 0.5.0: 196 pass, and its filter leaves out 6. With a build of Grousy's `main`, all 202 pass.
+
+### The first run on GitHub (2026-12-27)
+
+[Run 52142326271](https://github.com/revlayle/grousy-c64-kit/actions/runs/52142326271), of the tag `v0.0.1-test` at `cd5ef68`:
+
+- **Linux and macOS on Intel passed:** the tests (without those that `TEST_FILTER` leaves out), the download and its try.
+- **macOS on Apple silicon** was still waiting for a machine when this was written.
+- **Windows failed at "Get Grousy"** with exit code 127, "command not found". The log needs a login and was not read; the cause is taken to be `unzip`, which the bash of that machine does not have. The workflow now unpacks with `Expand-Archive` on Windows, there and before "Try the download".
+- **The correction was tried on the developer's machine only:** the Windows job's own steps, in order, in a new clone, with `unzip` made to fail and the released zip of Grousy 0.5.0. All pass, with 196 tests. The workflow before the correction stops there with 127, as on GitHub.
 
 ### To release
 
-1. Make the repository `revlayle/grousy-c64-kit` on GitHub and push `main`. The name is in `starter/README.md` and `tools/package.ps1`. The links work for others only when it is public.
-2. Run the workflow without a tag: Actions, Release, Run workflow. GitHub shows the button only when the workflow is on the default branch, so this comes after the merge of `a3-release`. It must give four artifacts.
+1. Push `a3-release`, and `main` after the merge. The repository `revlayle/grousy-c64-kit` exists and is public. Its default branch is `a3-release`, the first one pushed: make it `main` after the merge (Settings, General).
+2. Run the workflow without a tag: Actions, Release, Run workflow. It must give four artifacts. "Re-run" on the first run does not help: it uses the old commit. Use no trial tag: when all four systems pass, a tag also makes a draft release, which fails without release notes of its name. The tag `v0.0.1-test` can be deleted.
 3. Wait for a Grousy release that has `joystick`. Then set `GROUSY_VERSION` in `release.yml` to it and make `TEST_FILTER` empty, so that the starter and the examples are tested too.
 4. The spec session changes what `README.md` and `docs/guide.md` say about how to get `c64kit` (they say to build it), and the Grousy version there, in `starter/README.md`, in the examples' `README.md` files and in `docs/release-notes/v0.1.0.md`.
 5. Run the workflow again. Try the download of your system.
@@ -112,7 +120,6 @@ Measured in the emulator, `tick()` with its call. Bytes are without the tables o
 
 None is blocking. What the code does now is provisional.
 
-1. **The repository's address.** `starter/README.md` and `tools/package.ps1` use `https://github.com/revlayle/grousy-c64-kit`, which does not exist yet.
-2. **The version of the first release is 0.1.0,** in `C64Kit.csproj` and the release notes. `c64kit` cannot print its version; the download's folder has it in its name. Should it have `--version`, as `grousy` does?
-3. **The tests in the workflow run with a Grousy release, not with a build of its `main`.** With 0.5.0 the tests of the starter and the examples are left out until there is a newer release.
-4. **macOS stops the first run of `c64kit`,** since it is not signed. The release notes say what to do. The guide should too.
+1. **The version of the first release is 0.1.0,** in `C64Kit.csproj` and the release notes. `c64kit` cannot print its version; the download's folder has it in its name. Should it have `--version`, as `grousy` does?
+2. **The tests in the workflow run with a Grousy release, not with a build of its `main`.** With 0.5.0 the tests of the starter and the examples are left out until there is a newer release.
+3. **macOS stops the first run of `c64kit`,** since it is not signed. The release notes say what to do. The guide should too.
