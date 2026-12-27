@@ -33,7 +33,7 @@ module sound(EFFECT_VOICE: u8 = 3, NTSC: bool = false)
 //!
 //!                       bytes, without the songs' own    cycles of tick(): average    at worst
 //!     music             1,150                            950 to 1,320                 2,250
-//!     effects           180                              70                           150
+//!     effects           180                              70                           170
 //!     both              1,350                            as music                     2,250
 //!     nothing plays     -                                42                           42
 //!
@@ -290,17 +290,19 @@ private fn held(v: u8) -> bool {
     return b == HOLD
 }
 
-// In the frame of a play(), the effect that plays stands still, also when the new one is refused: it then lasts a
-// frame longer.
+// A new effect that is refused changes nothing: the one that plays goes on in the same frame.
 private inline fn play_effect() {
     if ask != 0 {
-        if effects.IMPORTANCE[ask] >= fx_rank {
-            fx_rank = effects.IMPORTANCE[ask]
-            c64.sid.volume = 15
-            start_part(effects.FIRST[ask])
-        }
+        var new: u8 = ask
         ask = 0
-    } else if fx_rank != 0 {
+        if effects.IMPORTANCE[new] >= fx_rank {
+            fx_rank = effects.IMPORTANCE[new]
+            c64.sid.volume = 15
+            start_part(effects.FIRST[new])
+            return
+        }
+    }
+    if fx_rank != 0 {
         fx_left -= 1
         if fx_left == 0 {
             if effects.MORE[fx_part] != 0 { start_part(fx_part + 1) } else { end_effect() }

@@ -35,9 +35,20 @@ public class SoundEffectsTests
     {
         using Kit kit = Music("a tri", "v1 @a c4", TwoEffects);
         int[] pitch = [.. kit.Play(20, (1, "sound.play(effects.LOW)"), (3, "sound.play(effects.ALSO)"), (5, "sound.play(effects.HIGH)"),
-            (6, "sound.play(effects.LOW)"), (15, "sound.play(effects.HIGH); sound.play(effects.LOW)")).Select(f => Pitch(f, 3) >> 8)];
-        // In frame 6 LOW is refused, and HIGH waits for that frame, as in the old engine (docs/status.md asks about it).
-        Assert.Equal([0, 40, 41, 45, 45, 50, 50, 48, 46, 60, 60, 60, 60, 60, 60, 50, 48, 46, 60, 60], pitch);
+            (15, "sound.play(effects.HIGH); sound.play(effects.LOW)")).Select(f => Pitch(f, 3) >> 8)];
+        Assert.Equal([0, 40, 41, 45, 45, 50, 48, 46, 60, 60, 60, 60, 60, 60, 60, 50, 48, 46, 60, 60], pitch);
+    }
+
+    [Theory]
+    [InlineData("sound.play(effects.LOW)", 5)]          // in the frame after HIGH's first
+    [InlineData("sound.play(effects.LOW)", 7)]          // where HIGH's second part begins
+    [InlineData("sound.play(effects.LOW)", 9)]          // where HIGH ends
+    [InlineData("sound.play(effects.LOW)", 5, 6, 7, 8, 9)]
+    public void A_refused_effect_changes_nothing(string play, params int[] at)
+    {
+        using Kit plain = Music("a tri", "tempo 5\nv1 @a c4\nv3 @a c4 d4", TwoEffects), kit = Music("a tri", "tempo 5\nv1 @a c4\nv3 @a c4 d4", TwoEffects);
+        (int, string)[] events = [(0, Song), (4, "sound.play(effects.HIGH)")];
+        Assert.Equal(plain.Play(30, events), kit.Play(30, [.. events, .. at.Select(t => (t, play))]));
     }
 
     [Fact]
