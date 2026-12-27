@@ -4,8 +4,12 @@ Owned by the coding session. Updated at the end of every coding session.
 
 ## Current
 
-**A2, the first examples and the starter, is built** on the branch `a2-starter`, and waits for its first review. A1 is merged. Nobody has listened to the music of the example and the starter yet: the developer does that before `/merge` (below).
+**A3, the downloads, is built** on the branch `a3-release`, and waits for its second review. A1 and A2 are merged. The roadmap no longer asks for a run on GitHub in A3 (`docs/decisions.md`, 2026-12-27), which was the only open point of the first review. The repository now exists, and a first run there failed on Windows. That is corrected, but the corrected workflow has not run on GitHub.
 
+- `tools/package.ps1`: makes the download for one system, `dist/grousy-c64-kit-<version>-<rid>.zip`. By hand: `pwsh tools/package.ps1 win-x64`. It takes everything but `c64kit` from the last commit, so commit first.
+- `.github/workflows/release.yml`: for each of four systems (macOS has two), the tests, the package and a try of it; for a tag, a draft release.
+- `docs/release-notes/v<version>.md`: the text of the release. The workflow needs one with the tag's name.
+- `starter/README.md`.
 - `modules/sound.grousy`: a refused effect changes nothing (design 3.2).
 - `examples/01-joystick-sprite`, `examples/02-sound-tester`, and `starter/` with `build.bat` and `build.sh`.
 - `tests/C64Kit.Tests/`: 202 tests, about 20 seconds. They need the `grousy` program (`GROUSY`, or in `PATH`), a build of Grousy's `main` that has `joystick`.
@@ -16,6 +20,35 @@ Owned by the coding session. Updated at the end of every coding session.
 - `tools/C64Kit/`: `c64kit music`. `Songs/` is the notation, which knows nothing of the SID; `Sid/` is the instruments, the effects, the stream and the modules that it writes.
 
 The scripts need Python 3; `compare.py` and `projects.py` also Pillow. All use the debug build of `c64kit` (`dotnet build GrousyC64Kit.slnx`).
+
+### The downloads (2026-12-27)
+
+Checked on Windows, by hand:
+
+- **The Windows download:** the workflow's "Try the download" step passes. A copy of its starter, in a folder outside this repository with spaces in its name, builds with `build.bat` and with `build.sh`, with the download's `c64kit` and a build of Grousy's `main`. Both give the same program.
+- **`c64kit` in it** is one file of 13 MB (the zip is 6 MB). It writes the same modules as the debug build for the reference music and the sound tester's.
+- **A link that names nothing** in the repository stops `package.ps1`, with the page and the link.
+- **The workflow file** was checked with `actionlint` (not again after the correction below). It does not know the runner `macos-15-intel`, which Grousy's workflow also uses.
+- **The workflow's tests** were run on Windows with the released Grousy 0.5.0: 196 pass, and its filter leaves out 6. With a build of Grousy's `main`, all 202 pass.
+
+### The first run on GitHub (2026-12-27)
+
+[Run 52142326271](https://github.com/revlayle/grousy-c64-kit/actions/runs/52142326271), of the tag `v0.0.1-test` at `cd5ef68`:
+
+- **Linux and macOS on Intel passed:** the tests (without those that `TEST_FILTER` leaves out), the download and its try.
+- **macOS on Apple silicon** was still waiting for a machine when this was written.
+- **Windows failed at "Get Grousy"** with exit code 127, "command not found". The log needs a login and was not read; the cause is taken to be `unzip`, which the bash of that machine does not have. The workflow now unpacks with `Expand-Archive` on Windows, there and before "Try the download".
+- **The correction was tried on the developer's machine only:** the Windows job's own steps, in order, in a new clone, with `unzip` made to fail and the released zip of Grousy 0.5.0. All pass, with 196 tests. The workflow before the correction stops there with 127, as on GitHub.
+
+### To release
+
+1. Push `a3-release`, and `main` after the merge. The repository `revlayle/grousy-c64-kit` exists and is public. Its default branch is `a3-release`, the first one pushed: make it `main` after the merge (Settings, General).
+2. Run the workflow without a tag: Actions, Release, Run workflow. It must give four artifacts. "Re-run" on the first run does not help: it uses the old commit. Use no trial tag: when all four systems pass, a tag also makes a draft release, which fails without release notes of its name. The tag `v0.0.1-test` can be deleted.
+3. Wait for a Grousy release that has `joystick`. Then set `GROUSY_VERSION` in `release.yml` to it and make `TEST_FILTER` empty, so that the starter and the examples are tested too.
+4. The spec session changes what `README.md` and `docs/guide.md` say about how to get `c64kit` (they say to build it), and the Grousy version there, in `starter/README.md`, in the examples' `README.md` files and in `docs/release-notes/v0.1.0.md`.
+5. Run the workflow again. Try the download of your system.
+6. Tag and push: `git tag v0.1.0`, then `git push origin v0.1.0`. For another version, also change it in `tools/C64Kit/C64Kit.csproj` and write its release notes.
+7. Read the draft release on GitHub and publish it.
 
 ### A2 in VICE (2026-12-27)
 
@@ -87,8 +120,6 @@ Measured in the emulator, `tick()` with its call. Bytes are without the tables o
 
 None is blocking. What the code does now is provisional.
 
-1. **`.gitignore` files in `starter/` and `examples/02-sound-tester/`** leave out `build/` and what `c64kit` writes. They are there, not in the repository's own, because a person's copy needs them too. The design does not list them.
-2. **`.gitattributes`** is new: `*.grousy` and `*.sh` have LF in every checkout, `*.bat` CRLF. Without it Git on Windows gives `build.sh` line ends that a shell cannot read.
-3. **The starter has no `README.md`,** as the design lists none. What the scripts need is in their first lines. Should it have one, or does the user guide do this?
-4. **The repository's `README.md`** still says "There is nothing to use yet", and does not name the Grousy version.
-5. **For Grousy:** in an array of structs with an array field, `ENTRIES[chosen].name[i]` with two variable indexes gives "Only arrays and pointers can be indexed", though `name` is an array. And text cannot stand in a table (`name = addr(screen"BOOM")`), so the sound tester has a `data` line for each name besides its line in `ENTRIES`.
+1. **The version of the first release is 0.1.0,** in `C64Kit.csproj` and the release notes. `c64kit` cannot print its version; the download's folder has it in its name. Should it have `--version`, as `grousy` does?
+2. **The tests in the workflow run with a Grousy release, not with a build of its `main`.** With 0.5.0 the tests of the starter and the examples are left out until there is a newer release.
+3. **macOS stops the first run of `c64kit`,** since it is not signed. The release notes say what to do. The guide should too.

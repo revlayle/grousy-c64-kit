@@ -8,6 +8,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The kit's version. The release workflow sets it from the tag. -->
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <!-- For a download (dotnet publish -r linux-x64): one file that needs no .NET. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
   </PropertyGroup>
 
 </Project>
